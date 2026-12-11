@@ -21,17 +21,13 @@ A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Vi
 
 ## Features
 
-- **Visible Page Capture** — Instantly capture the current browser viewport with one click.
-- **Full Page Capture** — Automatically scrolls and stitches the entire page into a single high-resolution image while hiding `fixed` and `sticky` headers after the first frame so they don't repeat.
-- **Selected Area Capture** — Interactive drag-to-select overlay with live pixel dimensions (`W × H`) and `Esc` to cancel.
-- **Right-Click Web Image Menu** — Right-click any image on any website and choose **Screenly — Save Image As**:
-  - Save as **PNG**
-  - Save as **JPG**
-  - Save as **WebP**
-  - Save as **PDF**
-  - **Copy Image to Clipboard**
-- **Preview & Export Tab** — Inspect your capture before saving, switch between PNG, JPG, WebP, and PDF without re-capturing, or copy directly to the clipboard.
-- **Quick Download Mode** — Optional toggle in the popup to skip the preview tab and download immediately in your default format.
+- **Frosted-Glass Radial Wheel** — Click the extension icon (or press `Alt+Shift+S`) to open a centered, animated frosted-glass wheel with `0s / 3s / 5s` timer support.
+- **Visible Page Capture (`Alt+Shift+V`)** — Instantly capture the current browser viewport with one click.
+- **Full Page Capture (`Alt+Shift+F`)** — Automatically scrolls and stitches the entire page into a single high-resolution image with a live top progress bar (hidden from screenshots) and `Esc` to cancel.
+- **Selected Area Capture (`Alt+Shift+A`)** — Interactive drag-to-select overlay with live pixel dimensions (`W × H`) and `Esc` to cancel.
+- **Right-Click Web Image Menu** — Right-click any image on any website and choose **Screenly — Save Image As** (**PNG**, **JPG**, **WebP**, **PDF**, or **Copy Image to Clipboard**).
+- **Preview & Export Studio** — Floating pill toolbar with **Post-Capture Crop**, **Annotate** (Arrows, Boxes, Inline Text, Clipped Blur, Color Swatches, Undo), **Mockup Frames** (Ocean, Midnight, Sunset), **Zoom Controls**, **Capture History**, **Save As ▾** (with quality selector), and **Settings**.
+- **Onboarding & Uninstall Feedback** — Includes a Welcome page on install and a feedback page on uninstall.
 
 ---
 
@@ -108,17 +104,21 @@ npm run build
 
 ```text
 SCREENLY/
+├── docs/
+│   └── uninstall.html      # Uninstall feedback page (GitHub Pages)
 ├── public/
 │   ├── icons/              # Extension icons (16, 32, 48, 128)
-│   └── manifest.json       # Manifest V3 configuration
+│   └── manifest.json       # Manifest V3 configuration & shortcuts
 ├── src/
-│   ├── background/         # Service worker & context menu orchestration
-│   ├── content/            # Selection overlay & full-page scroller
+│   ├── background/         # Service worker, commands & context menu
+│   ├── content/            # Radial wheel, selection & full-page scroller
 │   ├── offscreen/          # Offscreen canvas & clipboard processor
-│   ├── popup/              # Extension popup UI
-│   ├── preview/            # Preview & export tab UI
+│   ├── popup/              # Fallback popup UI
+│   ├── preview/            # Preview, crop, annotate & export studio
+│   ├── settings/           # Settings, demo, feedback & developer page
+│   ├── welcome/            # Install onboarding page
 │   ├── shared/             # Shared TypeScript types & defaults
-│   └── utils/              # Image conversion, cropping, stitching & PDF helpers
+│   └── utils/              # Image conversion, cropping, stitching & PDF
 ├── tests/                  # Vitest unit tests
 ├── tsconfig.json
 └── vite.config.ts
@@ -160,9 +160,10 @@ This project is open-source and available under the **MIT License**.
 
 ## Future Roadmap
 
-- [ ] Annotation tools in Preview (arrows, text, blur/redact, highlights)
-- [ ] Keyboard shortcuts for instant Visible / Full Page / Selected Area capture
-- [ ] Configurable JPEG/WebP quality slider in popup settings
+- [ ] **Chrome Web Store** official release
+- [x] Annotation tools in Preview (arrows, boxes, inline text, clipped blur)
+- [x] Keyboard shortcuts (`Alt+Shift+S`, `Alt+Shift+V`, `Alt+Shift+F`, `Alt+Shift+A`)
+- [x] Configurable JPEG/WebP quality selector
 - [ ] Firefox Manifest V3 support
 
 ---
