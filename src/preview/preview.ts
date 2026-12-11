@@ -34,9 +34,8 @@ const cancelCropBtn = document.getElementById('cancel-crop-btn') as HTMLButtonEl
 const resetCropBtn = document.getElementById('reset-crop-btn') as HTMLButtonElement;
 const undoBtn = document.getElementById('undo-btn') as HTMLButtonElement;
 const mockupBtn = document.getElementById('mockup-btn') as HTMLButtonElement;
-const zoomOutBtn = document.getElementById('zoom-out-btn') as HTMLButtonElement;
-const zoomInBtn = document.getElementById('zoom-in-btn') as HTMLButtonElement;
-const zoomLabel = document.getElementById('zoom-label') as HTMLSpanElement;
+const editMenuBtn = document.getElementById('edit-menu-btn') as HTMLButtonElement;
+const editMenu = document.getElementById('edit-menu') as HTMLDivElement;
 const bottomZoomOut = document.getElementById('bottom-zoom-out') as HTMLButtonElement;
 const bottomZoomIn = document.getElementById('bottom-zoom-in') as HTMLButtonElement;
 const bottomFitBtn = document.getElementById('bottom-fit-btn') as HTMLButtonElement;
@@ -87,14 +86,12 @@ function syncZoom() {
     imgEl.style.width = 'auto';
     imgEl.style.maxWidth = '100%';
     imgEl.style.maxHeight = 'calc(100vh - 150px)';
-    zoomLabel.textContent = 'Fit';
     bottomFitBtn.classList.add('active');
     bottomFullBtn.classList.remove('active');
   } else if (currentPayload) {
     imgEl.style.maxWidth = 'none';
     imgEl.style.maxHeight = 'none';
     imgEl.style.width = `${Math.round((currentPayload.width * zoomPct) / 100)}px`;
-    zoomLabel.textContent = `${zoomPct}%`;
     bottomFitBtn.classList.remove('active');
     bottomFullBtn.classList.toggle('active', zoomPct === 100);
   }
@@ -371,8 +368,17 @@ const zoomOut = () => {
   syncZoom();
 };
 
-zoomInBtn.addEventListener('click', zoomIn);
-zoomOutBtn.addEventListener('click', zoomOut);
+editMenuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  editMenu.classList.toggle('hidden');
+});
+
+document.addEventListener('click', (e) => {
+  if (!editMenu.contains(e.target as Node) && e.target !== editMenuBtn) {
+    editMenu.classList.add('hidden');
+  }
+});
+
 bottomZoomIn.addEventListener('click', zoomIn);
 bottomZoomOut.addEventListener('click', zoomOut);
 bottomFitBtn.addEventListener('click', () => {

@@ -23,25 +23,25 @@
           <button id="cancel-crop-btn" class="btn pill secondary hidden" type="button">Cancel</button>
           <button id="reset-crop-btn" class="btn pill secondary hidden" type="button">Reset</button>
 
-          <span class="divider" aria-hidden="true"></span>
-          <button class="btn pill tool-btn" data-tool="arrow" type="button" title="Draw arrow">↗ Arrow</button>
-          <button class="btn pill tool-btn" data-tool="box" type="button" title="Draw box">▭ Box</button>
-          <button class="btn pill tool-btn" data-tool="text" type="button" title="Add text">T Text</button>
-          <button class="btn pill tool-btn" data-tool="blur" type="button" title="Blur/redact area">░ Blur</button>
-          <button id="undo-btn" class="btn pill secondary" type="button" title="Undo last annotation">↶ Undo</button>
+          <div class="dropdown">
+            <button id="edit-menu-btn" class="btn pill" type="button">✎ Annotate ▾</button>
+            <div id="edit-menu" class="dropdown-menu hidden">
+              <button class="btn pill tool-btn" data-tool="arrow" type="button">↗ Arrow</button>
+              <button class="btn pill tool-btn" data-tool="box" type="button">▭ Box</button>
+              <button class="btn pill tool-btn" data-tool="text" type="button">T Text</button>
+              <button class="btn pill tool-btn" data-tool="blur" type="button">░ Blur</button>
+              <button id="undo-btn" class="btn pill secondary" type="button">↶ Undo</button>
+              <button id="mockup-btn" class="btn pill" type="button">✨ Frame</button>
+            </div>
+          </div>
+
+          <button id="history-btn" class="btn pill secondary" type="button" title="Recent captures">🕒</button>
 
           <span class="divider" aria-hidden="true"></span>
-          <button id="mockup-btn" class="btn pill" type="button" title="Toggle social mockup frame">✨ Frame</button>
-          <button id="zoom-out-btn" class="btn pill secondary" type="button" title="Zoom out">−</button>
-          <span id="zoom-label" class="zoom-label">Fit</span>
-          <button id="zoom-in-btn" class="btn pill secondary" type="button" title="Zoom in">+</button>
-          <button id="history-btn" class="btn pill secondary" type="button" title="Recent captures">🕒 History</button>
-
-          <span class="divider" aria-hidden="true"></span>
-          <button class="btn pill" data-export="png" type="button">Save PNG</button>
-          <button class="btn pill" data-export="jpg" type="button">Save JPG</button>
-          <button class="btn pill" data-export="webp" type="button">Save WebP</button>
-          <button class="btn pill primary" data-export="pdf" type="button">Save PDF</button>
+          <button class="btn pill primary" data-export="png" type="button">PNG</button>
+          <button class="btn pill" data-export="jpg" type="button">JPG</button>
+          <button class="btn pill" data-export="webp" type="button">WebP</button>
+          <button class="btn pill" data-export="pdf" type="button">PDF</button>
           <button id="copy-btn" class="btn pill secondary" type="button">Copy</button>
         </div>
       </div>
