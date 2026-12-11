@@ -84,8 +84,21 @@ async function downloadDataUrl(dataUrl: string, filename: string): Promise<void>
   });
 }
 
+async function saveToHistory(payload: PreviewPayload): Promise<void> {
+  try {
+    const key = 'screenly_history';
+    const stored = await chrome.storage.local.get({ [key]: [] });
+    const list = Array.isArray(stored[key]) ? (stored[key] as PreviewPayload[]) : [];
+    const updated = [payload, ...list.filter((item) => item.id !== payload.id)].slice(0, 8);
+    await chrome.storage.local.set({ [key]: updated });
+  } catch {
+    // Ignore storage quota errors for very large full-page captures
+  }
+}
+
 async function openPreviewTab(payload: PreviewPayload): Promise<void> {
   await chrome.storage.session.set({ [`preview:${payload.id}`]: payload });
+  await saveToHistory(payload);
   const url = chrome.runtime.getURL(`src/preview/preview.html?id=${encodeURIComponent(payload.id)}`);
   await chrome.tabs.create({ url });
 }
@@ -158,6 +171,61 @@ chrome.action.onClicked.addListener(async (tab) => {
     });
   } catch (err) {
     console.error(`[${APP_NAME}] Failed to open radial wheel:`, err);
+  }
+});
+
+// Handle keyboard shortcuts
+chrome.commands.onCommand.addListener(async (command) => {
+  const modeMap: Record<string, CaptureMode> = {
+    'capture-visible': 'visible',
+    'capture-fullpage': 'fullpage',
+    'capture-selected': 'selected',
+  };
+  const mode = modeMap[command];
+  if (!mode) return;
+
+  const prefs = await getPreferences();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || tab.windowId === undefined) return;
+
+  try {
+    if (mode === 'visible') {
+      const pngDataUrl = await captureVisibleTabWithRetry(tab.windowId);
+      const info = await sendToOffscreen<{
+        dataUrl: string;
+        width: number;
+        height: number;
+      }>({
+        type: 'OFFSCREEN_CONVERT_DATA_URL',
+        dataUrl: pngDataUrl,
+        format: 'png',
+      });
+      await finalizeCapture({
+        pngDataUrl: info.dataUrl,
+        width: info.width,
+        height: info.height,
+        mode: 'visible',
+        sourceTitle: tab.title || 'page',
+        format: prefs.defaultFormat,
+        quickDownload: prefs.quickDownload,
+        jpegQuality: prefs.jpegQuality,
+      });
+      return;
+    }
+
+    pendingTabOptions.set(tab.id, {
+      format: prefs.defaultFormat,
+      quickDownload: prefs.quickDownload,
+      jpegQuality: prefs.jpegQuality,
+      title: tab.title || 'page',
+    });
+
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: [mode === 'selected' ? 'content-selection.js' : 'content-fullpage.js'],
+    });
+  } catch (err) {
+    console.error(`[${APP_NAME}] Command ${command} failed:`, err);
   }
 });
 
