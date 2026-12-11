@@ -36,6 +36,8 @@ const undoBtn = document.getElementById('undo-btn') as HTMLButtonElement;
 const mockupBtn = document.getElementById('mockup-btn') as HTMLButtonElement;
 const editMenuBtn = document.getElementById('edit-menu-btn') as HTMLButtonElement;
 const editMenu = document.getElementById('edit-menu') as HTMLDivElement;
+const saveMenuBtn = document.getElementById('save-menu-btn') as HTMLButtonElement;
+const saveMenu = document.getElementById('save-menu') as HTMLDivElement;
 const bottomZoomOut = document.getElementById('bottom-zoom-out') as HTMLButtonElement;
 const bottomZoomIn = document.getElementById('bottom-zoom-in') as HTMLButtonElement;
 const bottomFitBtn = document.getElementById('bottom-fit-btn') as HTMLButtonElement;
@@ -370,12 +372,22 @@ const zoomOut = () => {
 
 editMenuBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  saveMenu.classList.add('hidden');
   editMenu.classList.toggle('hidden');
+});
+
+saveMenuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  editMenu.classList.add('hidden');
+  saveMenu.classList.toggle('hidden');
 });
 
 document.addEventListener('click', (e) => {
   if (!editMenu.contains(e.target as Node) && e.target !== editMenuBtn) {
     editMenu.classList.add('hidden');
+  }
+  if (!saveMenu.contains(e.target as Node) && e.target !== saveMenuBtn) {
+    saveMenu.classList.add('hidden');
   }
 });
 
