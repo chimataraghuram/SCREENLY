@@ -105,6 +105,16 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
 
     const hiddenFixed: Array<{ el: HTMLElement; visibility: string }> = [];
     const progress = createProgressBar();
+    let cancelled = false;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelled = true;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
 
     const hideStickyAndFixed = () => {
       if (hiddenFixed.length > 0) return;
@@ -166,6 +176,9 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
 
       for (const y of yOffsets) {
         for (const x of xOffsets) {
+          if (cancelled) {
+            return;
+          }
           frameIndex += 1;
           progress.update(frameIndex, totalFrames);
 
@@ -196,12 +209,16 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
         }
       }
 
+      if (cancelled) {
+        return;
+      }
       await chrome.runtime.sendMessage({
         type: 'FULLPAGE_COMPLETE',
         frames,
         metrics,
       });
     } finally {
+      window.removeEventListener('keydown', onKeyDown, true);
       progress.remove();
       for (const item of hiddenFixed) {
         item.el.style.visibility = item.visibility;

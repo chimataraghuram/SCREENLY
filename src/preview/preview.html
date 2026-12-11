@@ -32,6 +32,13 @@
               <button class="btn pill tool-btn" data-tool="blur" type="button">░ Blur</button>
               <button id="undo-btn" class="btn pill secondary" type="button">↶ Undo</button>
               <button id="mockup-btn" class="btn pill" type="button">✨ Frame</button>
+              <div class="color-row" role="group" aria-label="Annotation color">
+                <button class="swatch active" data-color="#38bdf8" style="background:#38bdf8" type="button" title="Cyan"></button>
+                <button class="swatch" data-color="#ef4444" style="background:#ef4444" type="button" title="Red"></button>
+                <button class="swatch" data-color="#facc15" style="background:#facc15" type="button" title="Yellow"></button>
+                <button class="swatch" data-color="#22c55e" style="background:#22c55e" type="button" title="Green"></button>
+                <button class="swatch" data-color="#f8fafc" style="background:#f8fafc" type="button" title="White"></button>
+              </div>
             </div>
           </div>
 
@@ -40,11 +47,12 @@
           <span class="divider" aria-hidden="true"></span>
           <div class="dropdown">
             <button id="save-menu-btn" class="btn pill primary" type="button">Save As ▾</button>
-            <div id="save-menu" class="dropdown-menu hidden" style="width: 150px;">
+            <div id="save-menu" class="dropdown-menu hidden" style="width: 170px;">
               <button class="btn pill" data-export="png" type="button">PNG</button>
               <button class="btn pill" data-export="jpg" type="button">JPG</button>
               <button class="btn pill" data-export="webp" type="button">WebP</button>
               <button class="btn pill" data-export="pdf" type="button">PDF</button>
+              <button id="quality-btn" class="btn pill secondary" type="button" style="width:100%;font-size:11px;">Quality: 92%</button>
             </div>
           </div>
           <button id="copy-btn" class="btn pill secondary" type="button">Copy</button>
@@ -66,6 +74,7 @@
         <div id="canvas-wrap" class="canvas-wrap">
           <img id="preview-img" alt="Captured screenshot preview" draggable="false" />
           <canvas id="draw-canvas" class="draw-canvas"></canvas>
+          <input id="inline-text-input" class="inline-text-input hidden" type="text" placeholder="Type & press Enter…" />
           <div id="crop-overlay" class="crop-overlay hidden">
             <div id="crop-box" class="crop-box"></div>
           </div>

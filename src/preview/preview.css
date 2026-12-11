@@ -76,6 +76,69 @@ body {
   animation: pillSlideIn 0.2s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
 }
 
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.15);
+}
+
+.swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+.inline-text-input {
+  position: absolute;
+  z-index: 25;
+  min-width: 160px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  outline: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mockup-frame.frame-ocean {
+  padding: 36px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0c4a6e 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.mockup-frame.frame-midnight {
+  padding: 36px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #312e81 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.mockup-frame.frame-sunset {
+  padding: 36px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1e293b 0%, #7c2d12 55%, #b45309 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
 @keyframes pillSlideIn {
   from { opacity: 0; transform: translateY(-8px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
