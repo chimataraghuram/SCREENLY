@@ -171,8 +171,17 @@ This project is open-source and available under the **MIT License**.
 
 <div align="center">
 
-**chimataraghuram**
+<img src="https://github.com/chimataraghuram.png" alt="chimataraghuram" width="96" height="96" style="border-radius: 50%;" />
 
-[![GitHub](https://img.shields.io/badge/GitHub-chimataraghuram-181717?style=flat-square&logo=github)](https://github.com/chimataraghuram)
+### chimataraghuram
+
+*Building fast, privacy-first browser tools & web applications.*
+
+| | |
+| :---: | :---: |
+| [![GitHub](https://img.shields.io/badge/GitHub-chimataraghuram-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram) | [![Repository](https://img.shields.io/badge/Repo-SCREENLY-38bdf8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram/SCREENLY) |
+| [![Issues](https://img.shields.io/badge/Report-Issues-ef4444?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram/SCREENLY/issues) | [![Stars](https://img.shields.io/github/stars/chimataraghuram/SCREENLY?style=for-the-badge&color=f59e0b)](https://github.com/chimataraghuram/SCREENLY/stargazers) |
+
+If you find **Screenly** helpful, consider giving it a ⭐ on GitHub!
 
 </div>
