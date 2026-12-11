@@ -8,6 +8,93 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
   win.__screenlyFullpageRunning = true;
 
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const nextFrame = () =>
+    new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+
+  function createProgressBar() {
+    const host = document.createElement('div');
+    host.id = 'screenly-progress-root';
+    host.style.cssText =
+      'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;';
+    const shadow = host.attachShadow({ mode: 'closed' });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .card {
+        min-width: 260px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(11, 17, 32, 0.94);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        color: #f1f5f9;
+        font: 600 12px/1.3 system-ui, -apple-system, sans-serif;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 7px;
+        gap: 12px;
+      }
+      .pct {
+        color: #38bdf8;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.2);
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #6366f1);
+        transition: width 0.2s ease;
+      }
+    `;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="row">
+        <span class="label">Screenly: Capturing page…</span>
+        <span class="pct">0%</span>
+      </div>
+      <div class="track"><div class="fill"></div></div>
+    `;
+
+    shadow.append(style, card);
+    document.documentElement.appendChild(host);
+
+    const labelEl = card.querySelector('.label') as HTMLSpanElement;
+    const pctEl = card.querySelector('.pct') as HTMLSpanElement;
+    const fillEl = card.querySelector('.fill') as HTMLDivElement;
+
+    return {
+      update(current: number, total: number) {
+        const pct = Math.min(100, Math.round((current / Math.max(1, total)) * 100));
+        labelEl.textContent = `Screenly: Capturing (${current}/${total})…`;
+        pctEl.textContent = `${pct}%`;
+        fillEl.style.width = `${pct}%`;
+      },
+      async hideForCapture() {
+        host.style.display = 'none';
+        await nextFrame();
+      },
+      show() {
+        host.style.display = 'block';
+      },
+      remove() {
+        host.remove();
+      },
+    };
+  }
 
   async function run() {
     const originalX = window.scrollX;
@@ -17,6 +104,7 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
     htmlEl.style.scrollBehavior = 'auto';
 
     const hiddenFixed: Array<{ el: HTMLElement; visibility: string }> = [];
+    const progress = createProgressBar();
 
     const hideStickyAndFixed = () => {
       if (hiddenFixed.length > 0) return;
@@ -72,10 +160,15 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
       }
 
       const frames: FullPageFrame[] = [];
+      const totalFrames = yOffsets.length * xOffsets.length;
+      let frameIndex = 0;
       let isFirstFrame = true;
 
       for (const y of yOffsets) {
         for (const x of xOffsets) {
+          frameIndex += 1;
+          progress.update(frameIndex, totalFrames);
+
           if (!isFirstFrame) {
             hideStickyAndFixed();
           }
@@ -83,9 +176,12 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
           // Allow layout/paint and respect Chrome's captureVisibleTab rate limit
           await sleep(isFirstFrame ? 180 : 560);
 
+          // Hide progress bar so it never appears in the captured screenshot
+          await progress.hideForCapture();
           const resp = (await chrome.runtime.sendMessage({
             type: 'FULLPAGE_CAPTURE_FRAME',
           })) as { ok: boolean; dataUrl?: string; error?: string };
+          progress.show();
 
           if (!resp?.ok || !resp.dataUrl) {
             throw new Error(resp?.error || 'Failed to capture frame');
@@ -106,6 +202,7 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
         metrics,
       });
     } finally {
+      progress.remove();
       for (const item of hiddenFixed) {
         item.el.style.visibility = item.visibility;
       }
