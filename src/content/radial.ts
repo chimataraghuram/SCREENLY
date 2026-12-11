@@ -62,6 +62,8 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
     .wedge {
       cursor: pointer;
       transform-origin: 180px 180px;
+      opacity: 0;
+      animation: wedgeIn 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
       transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1), filter 0.2s ease;
     }
     .wedge path.slice {
@@ -84,6 +86,7 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
     .wedge.active path.slice {
       fill: rgba(56, 189, 248, 0.28);
       stroke: rgba(56, 189, 248, 0.85);
+      animation: activePulse 2.2s ease-in-out infinite;
     }
     .wedge text {
       pointer-events: none;
@@ -165,6 +168,28 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
       from { opacity: 1; transform: scale(1); }
       to { opacity: 0; transform: scale(0.84); }
     }
+    @keyframes wedgeIn {
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes activePulse {
+      0%, 100% { stroke: rgba(56, 189, 248, 0.75); }
+      50% { stroke: rgba(125, 211, 252, 1); }
+    }
+    .countdown-pill {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      color: #f8fafc;
+      font: 700 13px/1.2 system-ui, sans-serif;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
   `;
 
   type WedgeItem =
@@ -232,16 +257,20 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
 
   let currentFormat: ExportFormat = DEFAULT_PREFS.defaultFormat;
   let quickDownload = DEFAULT_PREFS.quickDownload;
+  let delaySeconds = 0;
 
   const hub = document.createElement('button');
   hub.type = 'button';
   hub.className = 'hub';
+  hub.title = 'Click to cycle timer (0s / 3s / 5s)';
   hub.innerHTML = `
     <div class="hub-logo">S</div>
     <div class="hub-title">Screenly</div>
     <div class="hub-sub" id="hub-fmt">PNG</div>
+    <div class="hub-sub" id="hub-timer" style="color:#94a3b8;font-size:9px;">Timer: 0s</div>
   `;
   const hubFmt = hub.querySelector('#hub-fmt') as HTMLDivElement;
+  const hubTimer = hub.querySelector('#hub-timer') as HTMLDivElement;
 
   const wedgeGroups: Array<{ g: SVGGElement; item: WedgeItem; subEl: SVGTextElement }> = [];
 
@@ -253,6 +282,7 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
 
     const g = document.createElementNS(svgNS, 'g');
     g.setAttribute('class', 'wedge');
+    g.style.animationDelay = `${idx * 28}ms`;
 
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('class', 'slice');
@@ -277,6 +307,7 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
 
   function syncUI() {
     hubFmt.textContent = `${currentFormat.toUpperCase()} • ${quickDownload ? 'FAST' : 'PREVIEW'}`;
+    hubTimer.textContent = `Timer: ${delaySeconds}s`;
     for (const { g, item, subEl } of wedgeGroups) {
       if (item.kind === 'format') {
         g.classList.toggle('active', item.format === currentFormat);
@@ -317,7 +348,26 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
         await chrome.storage.local.set({ quickDownload });
       } else if (item.kind === 'capture') {
         const mode = item.mode;
-        closeWheel(() => {
+        const waitSec = delaySeconds;
+        closeWheel(async () => {
+          if (waitSec > 0) {
+            const pillHost = document.createElement('div');
+            pillHost.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;';
+            const pillShadow = pillHost.attachShadow({ mode: 'closed' });
+            const pillStyle = document.createElement('style');
+            pillStyle.textContent = style.textContent;
+            const pill = document.createElement('div');
+            pill.className = 'countdown-pill';
+            pillShadow.append(pillStyle, pill);
+            document.documentElement.appendChild(pillHost);
+
+            for (let s = waitSec; s > 0; s--) {
+              pill.textContent = `Screenly: Capturing in ${s}s…`;
+              await new Promise((r) => setTimeout(r, 1000));
+            }
+            pillHost.remove();
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          }
           chrome.runtime.sendMessage({
             type: 'POPUP_CAPTURE',
             mode,
@@ -331,7 +381,8 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
 
   hub.addEventListener('click', (e) => {
     e.stopPropagation();
-    closeWheel();
+    delaySeconds = delaySeconds === 0 ? 3 : delaySeconds === 3 ? 5 : 0;
+    syncUI();
   });
 
   backdrop.addEventListener('click', () => closeWheel());
