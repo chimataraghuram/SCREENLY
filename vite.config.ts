@@ -12,6 +12,7 @@ export default defineConfig({
         popup: resolve(__dirname, 'src/popup/popup.html'),
         preview: resolve(__dirname, 'src/preview/preview.html'),
         welcome: resolve(__dirname, 'src/welcome/welcome.html'),
+        settings: resolve(__dirname, 'src/settings/settings.html'),
         offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
         background: resolve(__dirname, 'src/background/service-worker.ts'),
         'content-selection': resolve(__dirname, 'src/content/selection.ts'),

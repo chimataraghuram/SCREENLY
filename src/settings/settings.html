@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenly — Settings &amp; About</title>
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div>
+            <h1>Screenly Settings</h1>
+            <p class="sub">Preferences, Demo, Feedback &amp; Developer</p>
+          </div>
+        </div>
+        <span id="saved-badge" class="saved-badge hidden">Saved ✓</span>
+      </header>
+
+      <section class="card">
+        <h2>Preferences</h2>
+        <div class="row">
+          <span>Default Export Format</span>
+          <div class="pills" id="fmt-pills">
+            <button class="pill" data-fmt="png" type="button">PNG</button>
+            <button class="pill" data-fmt="jpg" type="button">JPG</button>
+            <button class="pill" data-fmt="webp" type="button">WebP</button>
+            <button class="pill" data-fmt="pdf" type="button">PDF</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>Quick Download (skip preview)</span>
+          <input id="quick-toggle" type="checkbox" />
+        </div>
+        <div class="row">
+          <span>JPG / WebP Quality</span>
+          <div class="pills" id="qual-pills">
+            <button class="pill" data-q="0.8" type="button">80%</button>
+            <button class="pill" data-q="0.92" type="button">92%</button>
+            <button class="pill" data-q="1" type="button">100%</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Demo &amp; Shortcuts</h2>
+        <ul class="demo-list">
+          <li><b>Radial Wheel:</b> Click the Screenly icon or press <code>Alt+Shift+S</code> on any webpage.</li>
+          <li><b>Full Page:</b> Press <code>Alt+Shift+F</code> — auto-scrolls with top progress bar (<code>Esc</code> to cancel).</li>
+          <li><b>Selected Area:</b> Press <code>Alt+Shift+A</code> — drag to crop any region.</li>
+          <li><b>Right-Click Image:</b> Right-click any web image → <b>Screenly — Save Image As</b>.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Feedback &amp; Feature Requests</h2>
+        <p class="muted">Have an idea or found a bug? Share it directly on GitHub:</p>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeature%20Request%5D%20" target="_blank" rel="noreferrer">✨ Request a Feature</a>
+          <a class="btn secondary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeedback%5D%20" target="_blank" rel="noreferrer">💬 Send Feedback</a>
+        </div>
+      </section>
+
+      <section class="card dev-card">
+        <h2>Developer</h2>
+        <div class="dev-info">
+          <strong>CHIMATA RAGHURAM (TECHBOY)</strong>
+          <p class="muted">Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast</p>
+          <p class="muted">Secure extension — 100% local, zero tracking.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn secondary" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn secondary" href="https://www.linkedin.com/in/chimataraghuram/" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a class="btn secondary" href="mailto:chimataraghuram@gmail.com">Email</a>
+          <a class="btn secondary" href="https://github.com/sponsors/chimataraghuram" target="_blank" rel="noreferrer">💖 Sponsor</a>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./settings.ts"></script>
+  </body>
+</html>
