@@ -37,6 +37,10 @@ const mockupBtn = document.getElementById('mockup-btn') as HTMLButtonElement;
 const zoomOutBtn = document.getElementById('zoom-out-btn') as HTMLButtonElement;
 const zoomInBtn = document.getElementById('zoom-in-btn') as HTMLButtonElement;
 const zoomLabel = document.getElementById('zoom-label') as HTMLSpanElement;
+const bottomZoomOut = document.getElementById('bottom-zoom-out') as HTMLButtonElement;
+const bottomZoomIn = document.getElementById('bottom-zoom-in') as HTMLButtonElement;
+const bottomFitBtn = document.getElementById('bottom-fit-btn') as HTMLButtonElement;
+const bottomFullBtn = document.getElementById('bottom-full-btn') as HTMLButtonElement;
 const historyBtn = document.getElementById('history-btn') as HTMLButtonElement;
 const closeHistoryBtn = document.getElementById('close-history-btn') as HTMLButtonElement;
 const historyDrawer = document.getElementById('history-drawer') as HTMLElement;
@@ -80,13 +84,19 @@ function updateMeta() {
 
 function syncZoom() {
   if (zoomPct === null) {
-    imgEl.style.width = '';
+    imgEl.style.width = 'auto';
     imgEl.style.maxWidth = '100%';
+    imgEl.style.maxHeight = 'calc(100vh - 150px)';
     zoomLabel.textContent = 'Fit';
+    bottomFitBtn.classList.add('active');
+    bottomFullBtn.classList.remove('active');
   } else if (currentPayload) {
     imgEl.style.maxWidth = 'none';
+    imgEl.style.maxHeight = 'none';
     imgEl.style.width = `${Math.round((currentPayload.width * zoomPct) / 100)}px`;
     zoomLabel.textContent = `${zoomPct}%`;
+    bottomFitBtn.classList.remove('active');
+    bottomFullBtn.classList.toggle('active', zoomPct === 100);
   }
 }
 
@@ -349,15 +359,28 @@ mockupBtn.addEventListener('click', () => {
   mockupFrame.classList.toggle('framed', isFramed);
 });
 
-zoomInBtn.addEventListener('click', () => {
+const zoomIn = () => {
   zoomPct = zoomPct === null ? 100 : Math.min(200, zoomPct + 25);
   syncZoom();
-});
+};
 
-zoomOutBtn.addEventListener('click', () => {
+const zoomOut = () => {
   if (zoomPct === null) zoomPct = 75;
   else if (zoomPct <= 50) zoomPct = null;
   else zoomPct -= 25;
+  syncZoom();
+};
+
+zoomInBtn.addEventListener('click', zoomIn);
+zoomOutBtn.addEventListener('click', zoomOut);
+bottomZoomIn.addEventListener('click', zoomIn);
+bottomZoomOut.addEventListener('click', zoomOut);
+bottomFitBtn.addEventListener('click', () => {
+  zoomPct = null;
+  syncZoom();
+});
+bottomFullBtn.addEventListener('click', () => {
+  zoomPct = zoomPct === 100 ? null : 100;
   syncZoom();
 });
 

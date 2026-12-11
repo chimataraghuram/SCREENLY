@@ -195,8 +195,28 @@ h1 {
 #preview-img {
   display: block;
   max-width: 100%;
+  max-height: calc(100vh - 150px);
+  width: auto;
   height: auto;
   user-select: none;
+}
+
+.bottom-zoom-pill {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
 }
 
 .draw-canvas {
