@@ -8,7 +8,7 @@
 
 A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Visible Page**, **Full Page**, and **Selected Area** screenshots—plus right-clicking **any image on any website** to save or convert it into **PNG**, **JPG**, **WebP**, or **PDF**.
 
-[Features](#features) • [Supported Browsers](#supported-browsers) • [Export Formats](#supported-export-formats) • [Installation](#installation) • [Tech Stack](#tech-stack)
+[Features](#features) • [Why Screenly?](#why-screenly) • [Supported OS](#supported-operating-systems) • [Supported Browsers](#supported-browsers) • [Installation](#installation) • [Roadmap](#future-roadmap)
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-38bdf8?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)
@@ -32,7 +32,31 @@ A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Vi
   - **Copy Image to Clipboard**
 - **Preview & Export Tab** — Inspect your capture before saving, switch between PNG, JPG, WebP, and PDF without re-capturing, or copy directly to the clipboard.
 - **Quick Download Mode** — Optional toggle in the popup to skip the preview tab and download immediately in your default format.
-- **100% Local Processing** — All cropping, stitching, format conversion, and PDF generation happen locally in your browser. No external servers.
+
+---
+
+## Why Screenly?
+
+Most screenshot extensions either force account sign-ups, inject ads, upload your captures to cloud servers, or lack quick right-click image conversion. **Screenly** is built to be fast, clean, and completely local—giving you full-page stitching, region cropping, and multi-format image/PDF export in one lightweight Manifest V3 extension.
+
+---
+
+## Privacy & Security
+
+- **100% Local Processing:** All screenshot stitching, cropping, format conversion, and PDF generation run locally inside your browser's offscreen canvas.
+- **Zero Tracking or Telemetry:** No analytics, no ads, no external API calls, and no data leaves your device.
+- **Minimal Permissions:** Uses only the standard Manifest V3 permissions required for capturing tabs (`activeTab`, `scripting`), right-click menus (`contextMenus`), saving files (`downloads`), canvas processing (`offscreen`), and saving your preferences (`storage`).
+
+---
+
+## Supported Operating Systems
+
+| OS | Status | Notes |
+| :--- | :---: | :--- |
+| Windows 10 / 11 | ✅ | Tested on Chrome & Edge |
+| macOS | ✅ | Chromium-based browsers |
+| Linux | ✅ | Chromium-based browsers |
+| ChromeOS | ✅ | Manifest V3 compatible |
 
 ---
 
@@ -65,8 +89,8 @@ A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Vi
 ### Build from Source
 
 ```bash
-git clone https://github.com/chimataraghuram/Screenly.git
-cd Screenly
+git clone https://github.com/chimataraghuram/SCREENLY.git
+cd SCREENLY
 npm install
 npm run test
 npm run build
@@ -104,7 +128,7 @@ SCREENLY/
 
 ## Tech Stack
 
-- **Extension Platform:** Chromium Manifest V3 (`activeTab`, `scripting`, `contextMenus`, `downloads`, `offscreen`, `storage`)
+- **Extension Platform:** Chromium Manifest V3
 - **Language:** TypeScript
 - **Bundler:** Vite
 - **PDF Engine:** jsPDF
@@ -112,14 +136,43 @@ SCREENLY/
 
 ---
 
-## Contributing
+## Documentation & Support
 
-Contributions, issues, and feature requests are welcome! Feel free to open an issue or submit a pull request.
+- **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/chimataraghuram/SCREENLY/issues)
+- **Source Code:** [github.com/chimataraghuram/SCREENLY](https://github.com/chimataraghuram/SCREENLY)
 
 ---
 
+## Contributing
+
+Contributions, issues, and feature requests are welcome!
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/my-feature`).
+3. Commit your changes and open a Pull Request.
+
+---
+
+## License & Legal
+
+This project is open-source and available under the **MIT License**.
+
+---
+
+## Future Roadmap
+
+- [ ] Annotation tools in Preview (arrows, text, blur/redact, highlights)
+- [ ] Keyboard shortcuts for instant Visible / Full Page / Selected Area capture
+- [ ] Configurable JPEG/WebP quality slider in popup settings
+- [ ] Firefox Manifest V3 support
+
+---
+
+## Developer
+
 <div align="center">
 
-Made by **[chimataraghuram](https://github.com/chimataraghuram)**
+**chimataraghuram**
+
+[![GitHub](https://img.shields.io/badge/GitHub-chimataraghuram-181717?style=flat-square&logo=github)](https://github.com/chimataraghuram)
 
 </div>
