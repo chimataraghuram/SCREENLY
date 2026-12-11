@@ -37,8 +37,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 14px;
   padding: 9px 16px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.65);
@@ -48,8 +48,14 @@ body {
   box-shadow:
     0 14px 40px rgba(0, 0, 0, 0.45),
     inset 0 1px 1px rgba(255, 255, 255, 0.16);
-  max-width: 100%;
+  width: min(1060px, 100%);
   animation: pillSlideIn 0.35s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+.right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .dropdown {
