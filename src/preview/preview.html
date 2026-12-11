@@ -38,10 +38,15 @@
           <button id="history-btn" class="btn pill secondary" type="button" title="Recent captures">🕒</button>
 
           <span class="divider" aria-hidden="true"></span>
-          <button class="btn pill primary" data-export="png" type="button">PNG</button>
-          <button class="btn pill" data-export="jpg" type="button">JPG</button>
-          <button class="btn pill" data-export="webp" type="button">WebP</button>
-          <button class="btn pill" data-export="pdf" type="button">PDF</button>
+          <div class="dropdown">
+            <button id="save-menu-btn" class="btn pill primary" type="button">Save As ▾</button>
+            <div id="save-menu" class="dropdown-menu hidden" style="width: 150px;">
+              <button class="btn pill" data-export="png" type="button">PNG</button>
+              <button class="btn pill" data-export="jpg" type="button">JPG</button>
+              <button class="btn pill" data-export="webp" type="button">WebP</button>
+              <button class="btn pill" data-export="pdf" type="button">PDF</button>
+            </div>
+          </div>
           <button id="copy-btn" class="btn pill secondary" type="button">Copy</button>
         </div>
       </div>
