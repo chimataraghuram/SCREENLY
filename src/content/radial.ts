@@ -1,8 +1,9 @@
-import {
-  DEFAULT_PREFERENCES,
-  type CaptureMode,
-  type ExportFormat,
-} from '../shared/types';
+import type { CaptureMode, ExportFormat } from '../shared/types';
+
+const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
+  defaultFormat: 'png',
+  quickDownload: false,
+};
 
 (() => {
   const ROOT_ID = 'screenly-radial-root';
@@ -229,8 +230,8 @@ import {
   `;
   svg.appendChild(defs);
 
-  let currentFormat: ExportFormat = DEFAULT_PREFERENCES.defaultFormat;
-  let quickDownload = DEFAULT_PREFERENCES.quickDownload;
+  let currentFormat: ExportFormat = DEFAULT_PREFS.defaultFormat;
+  let quickDownload = DEFAULT_PREFS.quickDownload;
 
   const hub = document.createElement('button');
   hub.type = 'button';
@@ -341,7 +342,7 @@ import {
   shadow.append(style, backdrop);
   document.documentElement.appendChild(host);
 
-  chrome.storage.local.get(DEFAULT_PREFERENCES).then((stored) => {
+  chrome.storage.local.get(DEFAULT_PREFS).then((stored) => {
     currentFormat = (stored.defaultFormat as ExportFormat) ?? 'png';
     quickDownload = Boolean(stored.quickDownload);
     syncUI();
