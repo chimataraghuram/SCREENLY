@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Screenly",
+  "version": "1.0.0",
+  "description": "Capture full-page, visible, or selected-area screenshots and save any web image as PNG, JPG, WebP, or PDF.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "downloads",
+    "offscreen",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Screenly",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

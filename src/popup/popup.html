@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenly</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">S</div>
+          <div>
+            <h1 id="app-title">Screenly</h1>
+            <p class="subtitle">Capture &amp; Convert</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="section">
+        <span class="label">Capture Mode</span>
+        <div class="modes">
+          <button class="mode-btn" data-mode="visible" type="button">
+            <span class="mode-icon">▢</span>
+            <span class="mode-text">
+              <strong>Visible Page</strong>
+              <small>Current viewport</small>
+            </span>
+          </button>
+
+          <button class="mode-btn" data-mode="fullpage" type="button">
+            <span class="mode-icon">↕</span>
+            <span class="mode-text">
+              <strong>Full Page</strong>
+              <small>Entire scrollable page</small>
+            </span>
+          </button>
+
+          <button class="mode-btn" data-mode="selected" type="button">
+            <span class="mode-icon">✂</span>
+            <span class="mode-text">
+              <strong>Selected Area</strong>
+              <small>Drag to crop region</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <span class="label">Default Format</span>
+        <div class="formats" role="group" aria-label="Export format">
+          <button class="fmt-btn" data-format="png" type="button">PNG</button>
+          <button class="fmt-btn" data-format="jpg" type="button">JPG</button>
+          <button class="fmt-btn" data-format="webp" type="button">WebP</button>
+          <button class="fmt-btn" data-format="pdf" type="button">PDF</button>
+        </div>
+      </section>
+
+      <label class="toggle-row">
+        <input id="quick-download" type="checkbox" />
+        <span>Quick download (skip preview)</span>
+      </label>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <footer class="footer">
+        Tip: Right-click any web image to save it as PNG, JPG, WebP, or PDF.
+      </footer>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

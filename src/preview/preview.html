@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenly — Preview &amp; Export</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">S</div>
+        <div>
+          <h1 id="page-title">Screenly Preview</h1>
+          <p id="meta" class="meta">Loading capture…</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" data-export="png" type="button">Save PNG</button>
+        <button class="btn" data-export="jpg" type="button">Save JPG</button>
+        <button class="btn" data-export="webp" type="button">Save WebP</button>
+        <button class="btn primary" data-export="pdf" type="button">Save PDF</button>
+        <button id="copy-btn" class="btn secondary" type="button">Copy Image</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div class="canvas-wrap">
+        <img id="preview-img" alt="Captured screenshot preview" />
+      </div>
+    </main>
+
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,385 @@
+import {
+  APP_NAME,
+  DEFAULT_PREFERENCES,
+  type CaptureMode,
+  type ExportFormat,
+  type FullPageFrame,
+  type FullPageMetrics,
+  type PreviewPayload,
+  type SelectionRect,
+  type UserPreferences,
+} from '../shared/types';
+import { buildFilename } from '../utils/image-converter';
+
+const MENU_PARENT_ID = 'screenly-image-parent';
+const MENU_ITEMS: Array<{ id: string; title: string; format?: ExportFormat }> = [
+  { id: 'screenly-save-png', title: 'Save as PNG', format: 'png' },
+  { id: 'screenly-save-jpg', title: 'Save as JPG', format: 'jpg' },
+  { id: 'screenly-save-webp', title: 'Save as WebP', format: 'webp' },
+  { id: 'screenly-save-pdf', title: 'Save as PDF', format: 'pdf' },
+  { id: 'screenly-copy-image', title: 'Copy Image to Clipboard' },
+];
+
+let creatingOffscreen: Promise<void> | null = null;
+
+async function ensureOffscreenDocument(): Promise<void> {
+  const offscreenUrl = chrome.runtime.getURL('src/offscreen/offscreen.html');
+  const existingContexts = await chrome.runtime.getContexts({
+    contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+    documentUrls: [offscreenUrl],
+  });
+
+  if (existingContexts.length > 0) {
+    return;
+  }
+
+  if (creatingOffscreen) {
+    await creatingOffscreen;
+    return;
+  }
+
+  creatingOffscreen = chrome.offscreen.createDocument({
+    url: offscreenUrl,
+    reasons: [
+      chrome.offscreen.Reason.BLOBS,
+      chrome.offscreen.Reason.CLIPBOARD,
+    ],
+    justification: 'Decode, crop, stitch, convert images/PDFs, and write to clipboard.',
+  });
+
+  try {
+    await creatingOffscreen;
+  } finally {
+    creatingOffscreen = null;
+  }
+}
+
+async function getPreferences(): Promise<UserPreferences> {
+  const stored = await chrome.storage.local.get(DEFAULT_PREFERENCES);
+  return {
+    defaultFormat: stored.defaultFormat ?? DEFAULT_PREFERENCES.defaultFormat,
+    quickDownload: stored.quickDownload ?? DEFAULT_PREFERENCES.quickDownload,
+    jpegQuality: stored.jpegQuality ?? DEFAULT_PREFERENCES.jpegQuality,
+  };
+}
+
+async function sendToOffscreen<T = unknown>(message: unknown): Promise<T> {
+  await ensureOffscreenDocument();
+  const response = (await chrome.runtime.sendMessage(message)) as {
+    ok: boolean;
+    error?: string;
+  } & T;
+
+  if (!response?.ok) {
+    throw new Error(response?.error || 'Offscreen processing failed');
+  }
+  return response;
+}
+
+async function downloadDataUrl(dataUrl: string, filename: string): Promise<void> {
+  await chrome.downloads.download({
+    url: dataUrl,
+    filename,
+    saveAs: false,
+  });
+}
+
+async function openPreviewTab(payload: PreviewPayload): Promise<void> {
+  await chrome.storage.session.set({ [`preview:${payload.id}`]: payload });
+  const url = chrome.runtime.getURL(`src/preview/preview.html?id=${encodeURIComponent(payload.id)}`);
+  await chrome.tabs.create({ url });
+}
+
+async function captureVisibleTabWithRetry(windowId: number): Promise<string> {
+  const maxAttempts = 4;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND') && attempt < maxAttempts - 1) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Failed to capture visible tab');
+}
+
+async function finalizeCapture(params: {
+  pngDataUrl: string;
+  width: number;
+  height: number;
+  mode: CaptureMode;
+  sourceTitle: string;
+  format: ExportFormat;
+  quickDownload: boolean;
+  jpegQuality: number;
+}): Promise<void> {
+  const { pngDataUrl, width, height, mode, sourceTitle, format, quickDownload, jpegQuality } =
+    params;
+
+  if (quickDownload) {
+    let finalDataUrl = pngDataUrl;
+    if (format !== 'png') {
+      const converted = await sendToOffscreen<{ dataUrl: string }>({
+        type: 'OFFSCREEN_CONVERT_DATA_URL',
+        dataUrl: pngDataUrl,
+        format,
+        quality: jpegQuality,
+      });
+      finalDataUrl = converted.dataUrl;
+    }
+    await downloadDataUrl(finalDataUrl, buildFilename(mode, format));
+    return;
+  }
+
+  const id = crypto.randomUUID();
+  await openPreviewTab({
+    id,
+    dataUrl: pngDataUrl,
+    width,
+    height,
+    sourceTitle,
+    mode,
+    preferredFormat: format,
+    createdAt: Date.now(),
+  });
+}
+
+// Register right-click context menu for images
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: MENU_PARENT_ID,
+      title: `${APP_NAME} — Save Image As`,
+      contexts: ['image'],
+    });
+
+    for (const item of MENU_ITEMS) {
+      chrome.contextMenus.create({
+        id: item.id,
+        parentId: MENU_PARENT_ID,
+        title: item.title,
+        contexts: ['image'],
+      });
+    }
+  });
+});
+
+chrome.contextMenus.onClicked.addListener(async (info) => {
+  if (!info.srcUrl) return;
+
+  const menuItem = MENU_ITEMS.find((m) => m.id === info.menuItemId);
+  if (!menuItem) return;
+
+  try {
+    const prefs = await getPreferences();
+
+    if (menuItem.id === 'screenly-copy-image') {
+      await sendToOffscreen({
+        type: 'OFFSCREEN_COPY_IMAGE_URL',
+        url: info.srcUrl,
+      });
+      return;
+    }
+
+    if (menuItem.format) {
+      const result = await sendToOffscreen<{ dataUrl: string }>({
+        type: 'OFFSCREEN_CONVERT_IMAGE_URL',
+        url: info.srcUrl,
+        format: menuItem.format,
+        quality: prefs.jpegQuality,
+      });
+      await downloadDataUrl(result.dataUrl, buildFilename('image', menuItem.format));
+    }
+  } catch (err) {
+    console.error(`[${APP_NAME}] Context menu image action failed:`, err);
+  }
+});
+
+// Track pending format/quickDownload per tab for selection/fullpage flows
+const pendingTabOptions = new Map<
+  number,
+  { format: ExportFormat; quickDownload: boolean; jpegQuality: number; title: string }
+>();
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    try {
+      switch (message?.type) {
+        case 'POPUP_CAPTURE': {
+          const mode = message.mode as CaptureMode;
+          const format = message.format as ExportFormat;
+          const quickDownload = Boolean(message.quickDownload);
+          const prefs = await getPreferences();
+
+          const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+          if (!tab?.id || tab.windowId === undefined) {
+            throw new Error('No active tab found');
+          }
+
+          const title = tab.title || 'page';
+
+          if (mode === 'visible') {
+            const pngDataUrl = await captureVisibleTabWithRetry(tab.windowId);
+            const info = await sendToOffscreen<{
+              dataUrl: string;
+              width: number;
+              height: number;
+            }>({
+              type: 'OFFSCREEN_CONVERT_DATA_URL',
+              dataUrl: pngDataUrl,
+              format: 'png',
+            });
+            await finalizeCapture({
+              pngDataUrl: info.dataUrl,
+              width: info.width,
+              height: info.height,
+              mode: 'visible',
+              sourceTitle: title,
+              format,
+              quickDownload,
+              jpegQuality: prefs.jpegQuality,
+            });
+            sendResponse({ ok: true });
+            return;
+          }
+
+          pendingTabOptions.set(tab.id, {
+            format,
+            quickDownload,
+            jpegQuality: prefs.jpegQuality,
+            title,
+          });
+
+          if (mode === 'selected') {
+            await chrome.scripting.executeScript({
+              target: { tabId: tab.id },
+              files: ['content-selection.js'],
+            });
+            sendResponse({ ok: true });
+            return;
+          }
+
+          if (mode === 'fullpage') {
+            await chrome.scripting.executeScript({
+              target: { tabId: tab.id },
+              files: ['content-fullpage.js'],
+            });
+            sendResponse({ ok: true });
+            return;
+          }
+          break;
+        }
+
+        case 'SELECTION_COMPLETE': {
+          const tabId = sender.tab?.id;
+          const windowId = sender.tab?.windowId;
+          if (!tabId || windowId === undefined) return;
+
+          const rect = message.rect as SelectionRect;
+          const opts = pendingTabOptions.get(tabId) ?? {
+            ...(await getPreferences()),
+            format: (await getPreferences()).defaultFormat,
+            title: sender.tab?.title || 'selection',
+          };
+          pendingTabOptions.delete(tabId);
+
+          // Wait briefly so the overlay is completely removed before capture
+          await new Promise((r) => setTimeout(r, 80));
+          const fullPng = await captureVisibleTabWithRetry(windowId);
+          const cropped = await sendToOffscreen<{
+            dataUrl: string;
+            width: number;
+            height: number;
+          }>({
+            type: 'OFFSCREEN_CROP_IMAGE',
+            dataUrl: fullPng,
+            rect,
+            format: 'png',
+          });
+
+          await finalizeCapture({
+            pngDataUrl: cropped.dataUrl,
+            width: cropped.width,
+            height: cropped.height,
+            mode: 'selected',
+            sourceTitle: opts.title,
+            format: opts.format,
+            quickDownload: opts.quickDownload,
+            jpegQuality: opts.jpegQuality,
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'SELECTION_CANCELLED': {
+          if (sender.tab?.id) {
+            pendingTabOptions.delete(sender.tab.id);
+          }
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'FULLPAGE_CAPTURE_FRAME': {
+          const windowId = sender.tab?.windowId;
+          if (windowId === undefined) {
+            sendResponse({ ok: false, error: 'Missing windowId' });
+            return;
+          }
+          const dataUrl = await captureVisibleTabWithRetry(windowId);
+          sendResponse({ ok: true, dataUrl });
+          return;
+        }
+
+        case 'FULLPAGE_COMPLETE': {
+          const tabId = sender.tab?.id;
+          if (!tabId) return;
+
+          const frames = message.frames as FullPageFrame[];
+          const metrics = message.metrics as FullPageMetrics;
+          const opts = pendingTabOptions.get(tabId) ?? {
+            ...(await getPreferences()),
+            format: (await getPreferences()).defaultFormat,
+            title: sender.tab?.title || 'fullpage',
+          };
+          pendingTabOptions.delete(tabId);
+
+          const stitched = await sendToOffscreen<{
+            dataUrl: string;
+            width: number;
+            height: number;
+          }>({
+            type: 'OFFSCREEN_STITCH_FULL_PAGE',
+            frames,
+            metrics,
+            format: 'png',
+          });
+
+          await finalizeCapture({
+            pngDataUrl: stitched.dataUrl,
+            width: stitched.width,
+            height: stitched.height,
+            mode: 'fullpage',
+            sourceTitle: opts.title,
+            format: opts.format,
+            quickDownload: opts.quickDownload,
+            jpegQuality: opts.jpegQuality,
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+      }
+    } catch (err) {
+      console.error(`[${APP_NAME}] Message error:`, err);
+      sendResponse({
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  })();
+
+  return true;
+});

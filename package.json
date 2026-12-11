@@ -1,0 +1,21 @@
+{
+  "name": "screenly-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Screenly - Capture full-page, visible, and selected-area screenshots and save web images in PNG, JPG, WebP, or PDF.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jspdf": "^2.5.2"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.0.5"
+  }
+}

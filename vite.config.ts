@@ -1,0 +1,35 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  publicDir: 'public',
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    sourcemap: false,
+    rollupOptions: {
+      input: {
+        popup: resolve(__dirname, 'src/popup/popup.html'),
+        preview: resolve(__dirname, 'src/preview/preview.html'),
+        offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
+        background: resolve(__dirname, 'src/background/service-worker.ts'),
+        'content-selection': resolve(__dirname, 'src/content/selection.ts'),
+        'content-fullpage': resolve(__dirname, 'src/content/fullpage.ts'),
+      },
+      output: {
+        entryFileNames: (chunkInfo) => {
+          if (
+            chunkInfo.name === 'background' ||
+            chunkInfo.name === 'content-selection' ||
+            chunkInfo.name === 'content-fullpage'
+          ) {
+            return '[name].js';
+          }
+          return 'assets/[name]-[hash].js';
+        },
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
+});
