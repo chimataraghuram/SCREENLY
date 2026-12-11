@@ -171,17 +171,24 @@ This project is open-source and available under the **MIT License**.
 
 <div align="center">
 
-<img src="https://github.com/chimataraghuram.png" alt="chimataraghuram" width="96" height="96" style="border-radius: 50%;" />
+<img src="https://github.com/chimataraghuram.png" alt="Chimata Raghuram" width="110" height="110" style="border-radius: 12px;" />
 
-### chimataraghuram
+### CHIMATA RAGHURAM (TECHBOY)
 
-*Building fast, privacy-first browser tools & web applications.*
+*Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
+*Secure extension — a student never wants your data.*
 
 | | |
 | :---: | :---: |
-| [![GitHub](https://img.shields.io/badge/GitHub-chimataraghuram-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram) | [![Repository](https://img.shields.io/badge/Repo-SCREENLY-38bdf8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram/SCREENLY) |
-| [![Issues](https://img.shields.io/badge/Report-Issues-ef4444?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram/SCREENLY/issues) | [![Stars](https://img.shields.io/github/stars/chimataraghuram/SCREENLY?style=for-the-badge&color=f59e0b)](https://github.com/chimataraghuram/SCREENLY/stargazers) |
+| [![LinkedIn](https://img.shields.io/badge/LINKEDIN-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/chimataraghuram/)<br/><br/>**💼 Professional Network**<br/><sub>Let's connect, share insights & discuss career opportunities</sub> | [![GitHub](https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram)<br/><br/>**🐙 Open Source**<br/><sub>Browse repositories, star projects & check latest commits</sub> |
+| [![Email](https://img.shields.io/badge/EMAIL-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:chimataraghuram@gmail.com)<br/><br/>**📧 Direct Inquiries**<br/><sub>Fast response for project collaborations, freelancing & roles</sub> | [![Sponsor](https://img.shields.io/badge/SPONSOR-DB61A2?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/chimataraghuram)<br/><br/>**💖 Support & Fuel**<br/><sub>Fuel open-source AI builds, research & developer tools</sub> |
 
-If you find **Screenly** helpful, consider giving it a ⭐ on GitHub!
+*💡 Click any button above to reach out — I'm always open to discussing new AI projects, agent workflows, and collaborations!*
+
+**Let's build something amazing together! 🚀**
+
+---
+
+**COOKED BY RAGHU ❤️**
 
 </div>
