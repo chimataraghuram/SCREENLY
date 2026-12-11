@@ -148,6 +148,19 @@ async function finalizeCapture(params: {
   });
 }
 
+// Open centered frosted-glass radial wheel when extension icon is clicked
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab.id) return;
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['content-radial.js'],
+    });
+  } catch (err) {
+    console.error(`[${APP_NAME}] Failed to open radial wheel:`, err);
+  }
+});
+
 // Register right-click context menu for images
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {

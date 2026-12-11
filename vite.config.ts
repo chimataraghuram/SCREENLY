@@ -15,13 +15,15 @@ export default defineConfig({
         background: resolve(__dirname, 'src/background/service-worker.ts'),
         'content-selection': resolve(__dirname, 'src/content/selection.ts'),
         'content-fullpage': resolve(__dirname, 'src/content/fullpage.ts'),
+        'content-radial': resolve(__dirname, 'src/content/radial.ts'),
       },
       output: {
         entryFileNames: (chunkInfo) => {
           if (
             chunkInfo.name === 'background' ||
             chunkInfo.name === 'content-selection' ||
-            chunkInfo.name === 'content-fullpage'
+            chunkInfo.name === 'content-fullpage' ||
+            chunkInfo.name === 'content-radial'
           ) {
             return '[name].js';
           }
