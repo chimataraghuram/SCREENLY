@@ -41,13 +41,13 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
       width: 360px;
       height: 360px;
       border-radius: 50%;
-      background: rgba(20, 24, 42, 0.52);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.26);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.55),
-        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+        0 24px 64px rgba(0, 0, 0, 0.45),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
       animation: popIn 0.3s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
     }
     .backdrop.closing .wheel-wrap {
@@ -72,11 +72,11 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
     }
     .wedge:hover {
       transform: scale(1.045);
-      filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.45));
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.4));
     }
     .wedge:hover path.slice {
-      fill: url(#screenlyHoverGrad);
-      stroke: rgba(255, 255, 255, 0.45);
+      fill: rgba(255, 255, 255, 0.18);
+      stroke: rgba(255, 255, 255, 0.55);
     }
     .wedge:active {
       transform: scale(0.98);
@@ -109,10 +109,10 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
       height: 112px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(15, 20, 36, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
@@ -134,7 +134,7 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
       color: #0b1120;
       font: 800 15px/1 system-ui, sans-serif;
       display: grid;
