@@ -442,7 +442,7 @@ async function loadPayload(payload: PreviewPayload) {
   originalWidth = payload.width;
   originalHeight = payload.height;
   annotations = [];
-  titleEl.textContent = `${APP_NAME} — ${payload.sourceTitle || 'Capture'}`;
+  titleEl.textContent = APP_NAME;
   updateMeta();
   imgEl.src = payload.dataUrl;
   syncZoom();
