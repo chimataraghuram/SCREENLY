@@ -3,26 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Screenly — Settings &amp; About</title>
+    <title>Screenly — Options &amp; About</title>
     <link rel="stylesheet" href="./settings.css" />
   </head>
   <body>
-    <main class="container">
-      <header class="header">
+    <header class="topbar-wrap">
+      <nav class="topbar-pill" aria-label="Settings navigation">
         <div class="brand">
           <div class="logo">S</div>
           <div>
-            <h1>Screenly Settings</h1>
-            <p class="sub">Preferences, Demo, Feedback &amp; Developer</p>
+            <h1>Screenly Options</h1>
+            <p class="sub">v1.0.0 • Auto-saved</p>
           </div>
         </div>
-        <span id="saved-badge" class="saved-badge hidden">Saved ✓</span>
-      </header>
 
-      <section class="card">
-        <h2>Preferences</h2>
+        <div class="nav-links">
+          <a class="nav-pill active" href="#capture">Capture</a>
+          <a class="nav-pill" href="#pdf-export">PDF Export</a>
+          <a class="nav-pill" href="#downloads">Downloads</a>
+          <a class="nav-pill" href="#demo-feedback">Demo &amp; Feedback</a>
+          <a class="nav-pill" href="#developer">Developer</a>
+        </div>
+
+        <span id="saved-badge" class="saved-badge hidden">Saved ✓</span>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="capture" class="card">
+        <div class="card-head">
+          <h2>Capture</h2>
+          <p class="muted">How screenshots and web images are saved.</p>
+        </div>
+
         <div class="row">
-          <span>Default Export Format</span>
+          <div>
+            <strong>Image format</strong>
+            <p class="muted">PNG is lossless; JPG and WebP use compression for smaller files.</p>
+          </div>
           <div class="pills" id="fmt-pills">
             <button class="pill" data-fmt="png" type="button">PNG</button>
             <button class="pill" data-fmt="jpg" type="button">JPG</button>
@@ -30,12 +48,12 @@
             <button class="pill" data-fmt="pdf" type="button">PDF</button>
           </div>
         </div>
+
         <div class="row">
-          <span>Quick Download (skip preview)</span>
-          <input id="quick-toggle" type="checkbox" />
-        </div>
-        <div class="row">
-          <span>JPG / WebP Quality</span>
+          <div>
+            <strong>JPG / WebP Quality</strong>
+            <p class="muted">Higher quality preserves sharper text and gradients.</p>
+          </div>
           <div class="pills" id="qual-pills">
             <button class="pill" data-q="0.8" type="button">80%</button>
             <button class="pill" data-q="0.92" type="button">92%</button>
@@ -44,32 +62,96 @@
         </div>
       </section>
 
-      <section class="card">
-        <h2>Demo &amp; Shortcuts</h2>
+      <section id="pdf-export" class="card">
+        <div class="card-head">
+          <h2>PDF Export</h2>
+          <p class="muted">Applies when you download a screenshot or image as a PDF.</p>
+        </div>
+
+        <div class="row">
+          <div>
+            <strong>Paper size</strong>
+            <p class="muted">Specify the page size when exporting to PDF.</p>
+          </div>
+          <select id="pdf-paper" class="select-pill">
+            <option value="auto">Auto (Fit Image)</option>
+            <option value="a4-portrait">A4 Portrait</option>
+            <option value="a4-landscape">A4 Landscape</option>
+            <option value="letter-portrait">US Letter Portrait</option>
+            <option value="letter-landscape">US Letter Landscape</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div>
+            <strong>Add date &amp; time</strong>
+            <p class="muted">Include capture timestamp in exported PDF metadata.</p>
+          </div>
+          <input id="pdf-timestamp" type="checkbox" />
+        </div>
+      </section>
+
+      <section id="downloads" class="card">
+        <div class="card-head">
+          <h2>Downloads</h2>
+          <p class="muted">Where files are saved and what happens after a capture.</p>
+        </div>
+
+        <div class="row">
+          <div>
+            <strong>Directory</strong>
+            <p class="muted">Subfolder inside your Downloads folder (e.g., <code>Screenly</code>). Leave blank for default.</p>
+          </div>
+          <input id="download-dir" class="text-pill" type="text" placeholder="Screenly" />
+        </div>
+
+        <div class="row">
+          <div>
+            <strong>Show "Save as" dialog</strong>
+            <p class="muted">Ask where to save each file before downloading.</p>
+          </div>
+          <input id="save-as-toggle" type="checkbox" />
+        </div>
+
+        <div class="row">
+          <div>
+            <strong>Auto-download files (skip preview)</strong>
+            <p class="muted">Download immediately instead of opening the Preview &amp; Export studio.</p>
+          </div>
+          <input id="quick-toggle" type="checkbox" />
+        </div>
+      </section>
+
+      <section id="demo-feedback" class="card">
+        <div class="card-head">
+          <h2>Demo, Shortcuts &amp; Feedback</h2>
+          <p class="muted">Quick guide and direct links to request features or report bugs.</p>
+        </div>
+
         <ul class="demo-list">
           <li><b>Radial Wheel:</b> Click the Screenly icon or press <code>Alt+Shift+S</code> on any webpage.</li>
           <li><b>Full Page:</b> Press <code>Alt+Shift+F</code> — auto-scrolls with top progress bar (<code>Esc</code> to cancel).</li>
           <li><b>Selected Area:</b> Press <code>Alt+Shift+A</code> — drag to crop any region.</li>
           <li><b>Right-Click Image:</b> Right-click any web image → <b>Screenly — Save Image As</b>.</li>
         </ul>
-      </section>
 
-      <section class="card">
-        <h2>Feedback &amp; Feature Requests</h2>
-        <p class="muted">Have an idea or found a bug? Share it directly on GitHub:</p>
         <div class="btn-row">
           <a class="btn primary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeature%20Request%5D%20" target="_blank" rel="noreferrer">✨ Request a Feature</a>
           <a class="btn secondary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeedback%5D%20" target="_blank" rel="noreferrer">💬 Send Feedback</a>
         </div>
       </section>
 
-      <section class="card dev-card">
-        <h2>Developer</h2>
+      <section id="developer" class="card">
+        <div class="card-head">
+          <h2>Developer</h2>
+          <p class="muted">Built with ❤️ for speed, privacy, and zero tracking.</p>
+        </div>
+
         <div class="dev-info">
           <strong>CHIMATA RAGHURAM (TECHBOY)</strong>
           <p class="muted">Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast</p>
-          <p class="muted">Secure extension — 100% local, zero tracking.</p>
         </div>
+
         <div class="btn-row">
           <a class="btn secondary" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer">GitHub</a>
           <a class="btn secondary" href="https://www.linkedin.com/in/chimataraghuram/" target="_blank" rel="noreferrer">LinkedIn</a>

@@ -60,6 +60,10 @@ async function getPreferences(): Promise<UserPreferences> {
     defaultFormat: stored.defaultFormat ?? DEFAULT_PREFERENCES.defaultFormat,
     quickDownload: stored.quickDownload ?? DEFAULT_PREFERENCES.quickDownload,
     jpegQuality: stored.jpegQuality ?? DEFAULT_PREFERENCES.jpegQuality,
+    downloadDir: stored.downloadDir ?? DEFAULT_PREFERENCES.downloadDir,
+    saveAsDialog: stored.saveAsDialog ?? DEFAULT_PREFERENCES.saveAsDialog,
+    pdfPaperSize: stored.pdfPaperSize ?? DEFAULT_PREFERENCES.pdfPaperSize,
+    pdfAddTimestamp: stored.pdfAddTimestamp ?? DEFAULT_PREFERENCES.pdfAddTimestamp,
   };
 }
 
@@ -77,10 +81,15 @@ async function sendToOffscreen<T = unknown>(message: unknown): Promise<T> {
 }
 
 async function downloadDataUrl(dataUrl: string, filename: string): Promise<void> {
+  const prefs = await getPreferences();
+  const cleanDir = prefs.downloadDir
+    .replace(/[^a-zA-Z0-9_\-/]/g, '')
+    .replace(/^\/+|\/+$/g, '');
+  const finalName = cleanDir ? `${cleanDir}/${filename}` : filename;
   await chrome.downloads.download({
     url: dataUrl,
-    filename,
-    saveAs: false,
+    filename: finalName,
+    saveAs: prefs.saveAsDialog,
   });
 }
 

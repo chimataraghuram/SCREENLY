@@ -26,16 +26,26 @@ export interface FullPageMetrics {
   devicePixelRatio: number;
 }
 
+export type PdfPaperSize = 'auto' | 'a4-portrait' | 'a4-landscape' | 'letter-portrait' | 'letter-landscape';
+
 export interface UserPreferences {
   defaultFormat: ExportFormat;
   quickDownload: boolean;
   jpegQuality: number;
+  downloadDir: string;
+  saveAsDialog: boolean;
+  pdfPaperSize: PdfPaperSize;
+  pdfAddTimestamp: boolean;
 }
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   defaultFormat: 'png',
   quickDownload: false,
   jpegQuality: 0.92,
+  downloadDir: '',
+  saveAsDialog: false,
+  pdfPaperSize: 'auto',
+  pdfAddTimestamp: false,
 };
 
 export interface PreviewPayload {

@@ -126,16 +126,6 @@ SCREENLY/
 
 ---
 
-## Tech Stack
-
-- **Extension Platform:** Chromium Manifest V3
-- **Language:** TypeScript
-- **Bundler:** Vite
-- **PDF Engine:** jsPDF
-- **Testing:** Vitest
-
----
-
 ## Documentation & Support
 
 - **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/chimataraghuram/SCREENLY/issues)
