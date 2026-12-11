@@ -18,6 +18,7 @@ interface Annotation {
   y1: number;
   x2: number;
   y2: number;
+  color: string;
   text?: string;
 }
 
@@ -34,6 +35,9 @@ const cancelCropBtn = document.getElementById('cancel-crop-btn') as HTMLButtonEl
 const resetCropBtn = document.getElementById('reset-crop-btn') as HTMLButtonElement;
 const undoBtn = document.getElementById('undo-btn') as HTMLButtonElement;
 const mockupBtn = document.getElementById('mockup-btn') as HTMLButtonElement;
+const qualityBtn = document.getElementById('quality-btn') as HTMLButtonElement;
+const inlineTextInput = document.getElementById('inline-text-input') as HTMLInputElement;
+const swatches = Array.from(document.querySelectorAll<HTMLButtonElement>('.swatch'));
 const editMenuBtn = document.getElementById('edit-menu-btn') as HTMLButtonElement;
 const editMenu = document.getElementById('edit-menu') as HTMLDivElement;
 const saveMenuBtn = document.getElementById('save-menu-btn') as HTMLButtonElement;
@@ -58,11 +62,15 @@ let originalHeight = 0;
 let toastTimer: number | undefined;
 
 let activeTool: ToolKind | null = null;
+let activeColor = '#38bdf8';
 let annotations: Annotation[] = [];
 let draftAnnotation: Annotation | null = null;
 let isDrawing = false;
+let pendingTextPt: { x: number; y: number } | null = null;
 
-let isFramed = false;
+type FramePreset = 'none' | 'ocean' | 'midnight' | 'sunset';
+let framePreset: FramePreset = 'none';
+let exportQuality = 0.92;
 let zoomPct: number | null = null; // null = Fit
 
 let isCropping = false;
@@ -107,7 +115,7 @@ function drawAnnotationsOnContext(
   for (const ann of list) {
     ctx.save();
     if (ann.kind === 'box') {
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = ann.color;
       ctx.lineWidth = Math.max(3, sourceImg.width * 0.003);
       ctx.strokeRect(
         Math.min(ann.x1, ann.x2),
@@ -117,8 +125,8 @@ function drawAnnotationsOnContext(
       );
     } else if (ann.kind === 'arrow') {
       const lw = Math.max(3, sourceImg.width * 0.0035);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = ann.color;
+      ctx.fillStyle = ann.color;
       ctx.lineWidth = lw;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -143,18 +151,21 @@ function drawAnnotationsOnContext(
     } else if (ann.kind === 'text' && ann.text) {
       const fontSize = Math.max(18, Math.round(sourceImg.width * 0.02));
       ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
-      ctx.fillStyle = '#0b1120';
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
       const metrics = ctx.measureText(ann.text);
       ctx.fillRect(ann.x1 - 6, ann.y1 - fontSize, metrics.width + 12, fontSize + 10);
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = ann.color;
       ctx.fillText(ann.text, ann.x1, ann.y1);
     } else if (ann.kind === 'blur') {
       const x = Math.max(0, Math.min(ann.x1, ann.x2));
       const y = Math.max(0, Math.min(ann.y1, ann.y2));
       const w = Math.max(1, Math.abs(ann.x2 - ann.x1));
       const h = Math.max(1, Math.abs(ann.y2 - ann.y1));
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
       ctx.filter = 'blur(14px)';
-      ctx.drawImage(sourceImg, x, y, w, h, x, y, w, h);
+      ctx.drawImage(sourceImg, 0, 0);
     }
     ctx.restore();
   }
@@ -208,7 +219,7 @@ async function renderFinalCanvas(): Promise<HTMLCanvasElement> {
   bCtx.drawImage(img, 0, 0);
   drawAnnotationsOnContext(bCtx, img, annotations);
 
-  if (!isFramed) return baseCanvas;
+  if (framePreset === 'none') return baseCanvas;
 
   const pad = Math.max(32, Math.round(baseCanvas.width * 0.04));
   const out = document.createElement('canvas');
@@ -218,9 +229,19 @@ async function renderFinalCanvas(): Promise<HTMLCanvasElement> {
   if (!ctx) return baseCanvas;
 
   const grad = ctx.createLinearGradient(0, 0, out.width, out.height);
-  grad.addColorStop(0, '#0f172a');
-  grad.addColorStop(0.5, '#1e293b');
-  grad.addColorStop(1, '#0c4a6e');
+  if (framePreset === 'midnight') {
+    grad.addColorStop(0, '#090d16');
+    grad.addColorStop(0.5, '#1e1b4b');
+    grad.addColorStop(1, '#312e81');
+  } else if (framePreset === 'sunset') {
+    grad.addColorStop(0, '#1e293b');
+    grad.addColorStop(0.55, '#7c2d12');
+    grad.addColorStop(1, '#b45309');
+  } else {
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.5, '#1e293b');
+    grad.addColorStop(1, '#0c4a6e');
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, out.width, out.height);
 
@@ -239,9 +260,9 @@ async function exportAs(format: ExportFormat) {
   try {
     const canvas = await renderFinalCanvas();
     const dataUrl =
-      format === 'png' && annotations.length === 0 && !isFramed
+      format === 'png' && annotations.length === 0 && framePreset === 'none'
         ? currentPayload.dataUrl
-        : canvasToExportDataUrl(canvas, format, 0.92);
+        : canvasToExportDataUrl(canvas, format, exportQuality);
 
     const filename = buildFilename(currentPayload.mode, format);
     await chrome.downloads.download({ url: dataUrl, filename, saveAs: false });
@@ -279,15 +300,40 @@ drawCanvas.addEventListener('mousedown', (e) => {
   if (!activeTool || e.button !== 0) return;
   const pt = getCanvasCoords(e);
   if (activeTool === 'text') {
-    const text = window.prompt('Enter annotation text:');
-    if (text?.trim()) {
-      annotations.push({ kind: 'text', x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, text: text.trim() });
-      redrawOverlayCanvas();
-    }
+    const rect = drawCanvas.getBoundingClientRect();
+    pendingTextPt = pt;
+    inlineTextInput.style.left = `${Math.max(8, Math.min(e.clientX - rect.left, rect.width - 170))}px`;
+    inlineTextInput.style.top = `${Math.max(8, Math.min(e.clientY - rect.top - 16, rect.height - 40))}px`;
+    inlineTextInput.value = '';
+    inlineTextInput.classList.remove('hidden');
+    inlineTextInput.focus();
     return;
   }
   isDrawing = true;
-  draftAnnotation = { kind: activeTool, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+  draftAnnotation = { kind: activeTool, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, color: activeColor };
+});
+
+inlineTextInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && pendingTextPt) {
+    const val = inlineTextInput.value.trim();
+    if (val) {
+      annotations.push({
+        kind: 'text',
+        x1: pendingTextPt.x,
+        y1: pendingTextPt.y,
+        x2: pendingTextPt.x,
+        y2: pendingTextPt.y,
+        color: activeColor,
+        text: val,
+      });
+      redrawOverlayCanvas();
+    }
+    inlineTextInput.classList.add('hidden');
+    pendingTextPt = null;
+  } else if (e.key === 'Escape') {
+    inlineTextInput.classList.add('hidden');
+    pendingTextPt = null;
+  }
 });
 
 window.addEventListener('mousemove', (e) => {
@@ -353,9 +399,23 @@ undoBtn.addEventListener('click', () => {
 });
 
 mockupBtn.addEventListener('click', () => {
-  isFramed = !isFramed;
-  mockupBtn.classList.toggle('active', isFramed);
-  mockupFrame.classList.toggle('framed', isFramed);
+  const order: FramePreset[] = ['none', 'ocean', 'midnight', 'sunset'];
+  framePreset = order[(order.indexOf(framePreset) + 1) % order.length];
+  mockupFrame.className = `mockup-frame${framePreset === 'none' ? '' : ` frame-${framePreset}`}`;
+  mockupBtn.classList.toggle('active', framePreset !== 'none');
+  mockupBtn.textContent = framePreset === 'none' ? '✨ Frame' : `✨ ${framePreset[0].toUpperCase()}${framePreset.slice(1)}`;
+});
+
+for (const sw of swatches) {
+  sw.addEventListener('click', () => {
+    activeColor = sw.dataset.color || '#38bdf8';
+    for (const s of swatches) s.classList.toggle('active', s === sw);
+  });
+}
+
+qualityBtn.addEventListener('click', () => {
+  exportQuality = exportQuality === 0.92 ? 1.0 : exportQuality === 1.0 ? 0.8 : 0.92;
+  qualityBtn.textContent = `Quality: ${Math.round(exportQuality * 100)}%`;
 });
 
 const zoomIn = () => {
