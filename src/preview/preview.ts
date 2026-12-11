@@ -47,6 +47,7 @@ const bottomZoomIn = document.getElementById('bottom-zoom-in') as HTMLButtonElem
 const bottomFitBtn = document.getElementById('bottom-fit-btn') as HTMLButtonElement;
 const bottomFullBtn = document.getElementById('bottom-full-btn') as HTMLButtonElement;
 const historyBtn = document.getElementById('history-btn') as HTMLButtonElement;
+const settingsBtn = document.getElementById('settings-btn') as HTMLButtonElement;
 const closeHistoryBtn = document.getElementById('close-history-btn') as HTMLButtonElement;
 const historyDrawer = document.getElementById('history-drawer') as HTMLElement;
 const historyList = document.getElementById('history-list') as HTMLDivElement;
@@ -552,6 +553,9 @@ historyBtn.addEventListener('click', async () => {
 });
 
 closeHistoryBtn.addEventListener('click', () => historyDrawer.classList.add('hidden'));
+settingsBtn.addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('src/settings/settings.html') });
+});
 
 async function init() {
   const params = new URLSearchParams(window.location.search);
