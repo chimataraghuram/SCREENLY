@@ -7,28 +7,38 @@
     <link rel="stylesheet" href="./preview.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">S</div>
-        <div>
-          <h1 id="page-title">Screenly Preview</h1>
-          <p id="meta" class="meta">Loading capture…</p>
+    <header class="topbar-wrap">
+      <div class="topbar-pill">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">S</div>
+          <div>
+            <h1 id="page-title">Screenly Preview</h1>
+            <p id="meta" class="meta">Loading capture…</p>
+          </div>
         </div>
-      </div>
 
-      <div class="actions">
-        <button class="btn" data-export="png" type="button">Save PNG</button>
-        <button class="btn" data-export="jpg" type="button">Save JPG</button>
-        <button class="btn" data-export="webp" type="button">Save WebP</button>
-        <button class="btn primary" data-export="pdf" type="button">Save PDF</button>
-        <button id="copy-btn" class="btn secondary" type="button">Copy Image</button>
+        <div class="actions">
+          <button id="crop-btn" class="btn pill" type="button">✂ Crop</button>
+          <button id="apply-crop-btn" class="btn pill primary hidden" type="button">Apply Crop</button>
+          <button id="cancel-crop-btn" class="btn pill secondary hidden" type="button">Cancel</button>
+          <button id="reset-crop-btn" class="btn pill secondary hidden" type="button">Reset</button>
+          <span class="divider" aria-hidden="true"></span>
+          <button class="btn pill" data-export="png" type="button">Save PNG</button>
+          <button class="btn pill" data-export="jpg" type="button">Save JPG</button>
+          <button class="btn pill" data-export="webp" type="button">Save WebP</button>
+          <button class="btn pill primary" data-export="pdf" type="button">Save PDF</button>
+          <button id="copy-btn" class="btn pill secondary" type="button">Copy Image</button>
+        </div>
       </div>
     </header>
 
     <main class="stage">
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
-      <div class="canvas-wrap">
-        <img id="preview-img" alt="Captured screenshot preview" />
+      <div id="canvas-wrap" class="canvas-wrap">
+        <img id="preview-img" alt="Captured screenshot preview" draggable="false" />
+        <div id="crop-overlay" class="crop-overlay hidden">
+          <div id="crop-box" class="crop-box"></div>
+        </div>
       </div>
     </main>
 
