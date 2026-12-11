@@ -178,10 +178,44 @@ This project is open-source and available under the **MIT License**.
 *Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
 *Secure extension — a student never wants your data.*
 
-| | |
-| :---: | :---: |
-| [![LinkedIn](https://img.shields.io/badge/LINKEDIN-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/chimataraghuram/)<br/><br/>**💼 Professional Network**<br/><sub>Let's connect, share insights & discuss career opportunities</sub> | [![GitHub](https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/chimataraghuram)<br/><br/>**🐙 Open Source**<br/><sub>Browse repositories, star projects & check latest commits</sub> |
-| [![Email](https://img.shields.io/badge/EMAIL-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:chimataraghuram@gmail.com)<br/><br/>**📧 Direct Inquiries**<br/><sub>Fast response for project collaborations, freelancing & roles</sub> | [![Sponsor](https://img.shields.io/badge/SPONSOR-DB61A2?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/chimataraghuram)<br/><br/>**💖 Support & Fuel**<br/><sub>Fuel open-source AI builds, research & developer tools</sub> |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://www.linkedin.com/in/chimataraghuram/">
+        <img src="https://img.shields.io/badge/LINKEDIN-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+      </a>
+      <br/><br/>
+      <strong>💼 Professional Network</strong><br/>
+      <sub>Let's connect, share insights &amp; discuss career opportunities</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/chimataraghuram">
+        <img src="https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+      </a>
+      <br/><br/>
+      <strong>🐙 Open Source</strong><br/>
+      <sub>Browse repositories, star projects &amp; check latest commits</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="mailto:chimataraghuram@gmail.com">
+        <img src="https://img.shields.io/badge/EMAIL-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+      </a>
+      <br/><br/>
+      <strong>📧 Direct Inquiries</strong><br/>
+      <sub>Fast response for project collaborations, freelancing &amp; roles</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/sponsors/chimataraghuram">
+        <img src="https://img.shields.io/badge/SPONSOR-DB61A2?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor" />
+      </a>
+      <br/><br/>
+      <strong>💖 Support &amp; Fuel</strong><br/>
+      <sub>Fuel open-source AI builds, research &amp; developer tools</sub>
+    </td>
+  </tr>
+</table>
 
 *💡 Click any button above to reach out — I'm always open to discussing new AI projects, agent workflows, and collaborations!*
 
