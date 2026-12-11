@@ -84,11 +84,16 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
         fillEl.style.width = `${pct}%`;
       },
       async hideForCapture() {
-        host.style.display = 'none';
+        host.style.visibility = 'hidden';
         await nextFrame();
       },
       show() {
-        host.style.display = 'block';
+        host.style.visibility = 'visible';
+      },
+      setStitching() {
+        labelEl.textContent = 'Screenly: Stitching full page…';
+        pctEl.textContent = '100%';
+        fillEl.style.width = '100%';
       },
       remove() {
         host.remove();
@@ -212,6 +217,7 @@ import type { FullPageFrame, FullPageMetrics } from '../shared/types';
       if (cancelled) {
         return;
       }
+      progress.setStitching();
       await chrome.runtime.sendMessage({
         type: 'FULLPAGE_COMPLETE',
         frames,

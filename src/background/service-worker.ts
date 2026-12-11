@@ -229,8 +229,13 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
-// Register right-click context menu for images
-chrome.runtime.onInstalled.addListener(() => {
+// Register right-click context menu for images + welcome/uninstall pages
+chrome.runtime.onInstalled.addListener((details) => {
+  chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/SCREENLY/uninstall.html');
+  if (details.reason === 'install') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome/welcome.html') });
+  }
+
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_PARENT_ID,
