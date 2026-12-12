@@ -8,7 +8,7 @@
 
 A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Visible Page**, **Full Page**, and **Selected Area** screenshots—plus right-clicking **any image on any website** to save or convert it into **PNG**, **JPG**, **WebP**, or **PDF**.
 
-[Features](#features) • [Why Screenly?](#why-screenly) • [Supported OS](#supported-operating-systems) • [Supported Browsers](#supported-browsers) • [Installation](#installation) • [Roadmap](#future-roadmap)
+**Live Link:** *Coming soon (Chrome Web Store)*
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-38bdf8?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)
