@@ -168,16 +168,43 @@ async function finalizeCapture(params: {
   });
 }
 
+function isInjectableUrl(url?: string): boolean {
+  if (!url) return false;
+  if (
+    url.startsWith('chrome://') ||
+    url.startsWith('edge://') ||
+    url.startsWith('brave://') ||
+    url.startsWith('opera://') ||
+    url.startsWith('vivaldi://') ||
+    url.startsWith('devtools://') ||
+    url.startsWith('about:') ||
+    url.startsWith('chrome-extension://') ||
+    url.startsWith('https://chrome.google.com/webstore') ||
+    url.startsWith('https://chromewebstore.google.com')
+  ) {
+    return false;
+  }
+  return url.startsWith('http://') || url.startsWith('https://') || url.startsWith('file://');
+}
+
 // Open centered frosted-glass radial wheel when extension icon is clicked
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
+  if (!isInjectableUrl(tab.url)) {
+    // Browser blocks script injection on chrome://, edge://, and extension pages.
+    // Open Screenly Settings cleanly instead of throwing an error.
+    await chrome.tabs.create({
+      url: chrome.runtime.getURL('src/settings/settings.html'),
+    });
+    return;
+  }
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ['content-radial.js'],
     });
   } catch (err) {
-    console.error(`[${APP_NAME}] Failed to open radial wheel:`, err);
+    console.warn(`[${APP_NAME}] Could not open radial wheel on this page:`, err);
   }
 });
 
@@ -194,6 +221,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   const prefs = await getPreferences();
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || tab.windowId === undefined) return;
+  if (!isInjectableUrl(tab.url)) return;
 
   try {
     if (mode === 'visible') {
