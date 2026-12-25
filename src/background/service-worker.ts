@@ -156,7 +156,7 @@ async function finalizeCapture(params: {
   }
 
   const id = crypto.randomUUID();
-  await openPreviewTab({
+  const payload: PreviewPayload = {
     id,
     dataUrl: pngDataUrl,
     width,
@@ -165,7 +165,79 @@ async function finalizeCapture(params: {
     mode,
     preferredFormat: format,
     createdAt: Date.now(),
-  });
+  };
+
+  await chrome.storage.session.set({ [`preview:${id}`]: payload });
+  await saveToHistory(payload);
+
+  // Show a floating top pill notification ("Open to edit") on the active tab
+  const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (activeTab?.id && isInjectableUrl(activeTab.url)) {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: activeTab.id },
+        args: [id, `${width} × ${height} px`],
+        func: (captureId: string, dims: string) => {
+          const existing = document.getElementById('screenly-open-edit-pill');
+          if (existing) existing.remove();
+          const host = document.createElement('div');
+          host.id = 'screenly-open-edit-pill';
+          host.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483647;font-family:system-ui,-apple-system,sans-serif;';
+          const shadow = host.attachShadow({ mode: 'closed' });
+          shadow.innerHTML = `
+            <style>
+              .pill {
+                display: inline-flex; align-items: center; gap: 10px;
+                padding: 8px 10px 8px 14px; border-radius: 999px;
+                background: rgba(17, 21, 31, 0.94); color: #f1f5f9;
+                border: 1px solid rgba(59, 130, 246, 0.45);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(59, 130, 246, 0.25);
+                backdrop-filter: blur(14px); font-size: 12.5px; font-weight: 500;
+                animation: slideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+              }
+              .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
+              .meta { color: #94a3b8; font-size: 11px; font-variant-numeric: tabular-nums; }
+              .btn {
+                border: 0; border-radius: 999px; padding: 5px 12px;
+                background: #3b82f6; color: #fff; font-size: 12px; font-weight: 600;
+                cursor: pointer; transition: background 0.15s ease;
+              }
+              .btn:hover { background: #2563eb; }
+              .close {
+                border: 0; background: transparent; color: #94a3b8;
+                font-size: 15px; line-height: 1; padding: 2px 5px; cursor: pointer;
+              }
+              .close:hover { color: #fff; }
+              @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+            </style>
+            <div class="pill" role="status">
+              <span class="dot"></span>
+              <span>Screenshot captured</span>
+              <span class="meta">${dims}</span>
+              <button class="btn" id="open-edit-btn" type="button">Open to edit</button>
+              <button class="close" id="close-pill-btn" type="button" aria-label="Dismiss">×</button>
+            </div>
+          `;
+          const timer = window.setTimeout(() => host.remove(), 7500);
+          shadow.getElementById('open-edit-btn')?.addEventListener('click', () => {
+            window.clearTimeout(timer);
+            try { chrome.runtime?.sendMessage?.({ type: 'OPEN_PREVIEW_BY_ID', id: captureId }); } catch {}
+            host.remove();
+          });
+          shadow.getElementById('close-pill-btn')?.addEventListener('click', () => {
+            window.clearTimeout(timer);
+            host.remove();
+          });
+          document.documentElement.appendChild(host);
+        },
+      });
+      return;
+    } catch {
+      // Fall through to opening preview tab directly
+    }
+  }
+
+  await openPreviewTab(payload);
 }
 
 function isInjectableUrl(url?: string): boolean {
@@ -446,6 +518,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             quickDownload,
             jpegQuality: prefs.jpegQuality,
           });
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'OPEN_PREVIEW_BY_ID': {
+          const id = typeof message.id === 'string' ? message.id : '';
+          if (id) {
+            const url = chrome.runtime.getURL(`src/preview/preview.html?id=${encodeURIComponent(id)}`);
+            await chrome.tabs.create({ url });
+          }
           sendResponse({ ok: true });
           return;
         }
