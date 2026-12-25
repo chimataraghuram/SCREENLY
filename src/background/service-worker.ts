@@ -178,6 +178,7 @@ function isInjectableUrl(url?: string): boolean {
     url.startsWith('vivaldi://') ||
     url.startsWith('devtools://') ||
     url.startsWith('about:') ||
+    url.startsWith('view-source:') ||
     url.startsWith('chrome-extension://') ||
     url.startsWith('https://chrome.google.com/webstore') ||
     url.startsWith('https://chromewebstore.google.com')
@@ -187,15 +188,44 @@ function isInjectableUrl(url?: string): boolean {
   return url.startsWith('http://') || url.startsWith('https://') || url.startsWith('file://');
 }
 
+async function fallbackAction(tab: chrome.tabs.Tab): Promise<void> {
+  // If a page blocks script injection (e.g., PDF viewer, file:// without permission, restricted URL),
+  // try capturing the visible tab cleanly into Preview; otherwise open Settings so the click always responds.
+  if (tab.windowId !== undefined && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('edge://')) {
+    try {
+      const prefs = await getPreferences();
+      const pngDataUrl = await captureVisibleTabWithRetry(tab.windowId);
+      const info = await sendToOffscreen<{ dataUrl: string; width: number; height: number }>({
+        type: 'OFFSCREEN_CONVERT_DATA_URL',
+        dataUrl: pngDataUrl,
+        format: 'png',
+      });
+      await finalizeCapture({
+        pngDataUrl: info.dataUrl,
+        width: info.width,
+        height: info.height,
+        mode: 'visible',
+        sourceTitle: tab.title || 'capture',
+        format: prefs.defaultFormat,
+        quickDownload: prefs.quickDownload,
+        jpegQuality: prefs.jpegQuality,
+      });
+      return;
+    } catch {
+      // Fall through to opening Settings
+    }
+  }
+  await chrome.tabs.create({
+    url: chrome.runtime.getURL('src/settings/settings.html'),
+  });
+}
+
 // Open centered frosted-glass radial wheel when extension icon is clicked
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
-  if (!isInjectableUrl(tab.url)) {
-    // Browser blocks script injection on chrome://, edge://, and extension pages.
-    // Open Screenly Settings cleanly instead of throwing an error.
-    await chrome.tabs.create({
-      url: chrome.runtime.getURL('src/settings/settings.html'),
-    });
+  const targetUrl = tab.url || tab.pendingUrl;
+  if (!isInjectableUrl(targetUrl)) {
+    await fallbackAction(tab);
     return;
   }
   try {
@@ -204,7 +234,8 @@ chrome.action.onClicked.addListener(async (tab) => {
       files: ['content-radial.js'],
     });
   } catch (err) {
-    console.warn(`[${APP_NAME}] Could not open radial wheel on this page:`, err);
+    console.warn(`[${APP_NAME}] Script injection unavailable on this tab, using fallback:`, err);
+    await fallbackAction(tab);
   }
 });
 

@@ -109,7 +109,8 @@ function pickSupportedMimeType(): string {
   const ROOT_ID = 'screenly-radial-root';
   const existing = document.getElementById(ROOT_ID) as (HTMLElement & { __screenlyExpand?: () => void }) | null;
   if (existing) {
-    if (typeof existing.__screenlyExpand === 'function') {
+    // Always guard against stale/invisible host nodes left by interrupted actions
+    if (typeof existing.__screenlyExpand === 'function' && existing.isConnected) {
       existing.__screenlyExpand();
     } else {
       existing.remove();
@@ -120,7 +121,7 @@ function pickSupportedMimeType(): string {
   const host = document.createElement('div') as HTMLElement & { __screenlyExpand?: () => void };
   host.id = ROOT_ID;
   host.style.cssText =
-    'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;margin:0;padding:0;pointer-events:none;';
+    'position:fixed !important;inset:0 !important;z-index:2147483647 !important;display:grid !important;place-items:center !important;margin:0 !important;padding:0 !important;border:0 !important;pointer-events:auto !important;visibility:visible !important;opacity:1 !important;';
 
   const shadow = host.attachShadow({ mode: 'closed' });
 
@@ -305,11 +306,13 @@ function pickSupportedMimeType(): string {
       cursor: pointer;
       transform-origin: 232px 232px;
       outline: none;
-      opacity: 0;
-      animation: wedgeIn 0.3s cubic-bezier(0.22, 1.22, 0.36, 1) forwards;
-      transition: transform 0.18s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.18s ease;
+      opacity: 1;
+      pointer-events: all;
+      animation: wedgeIn 0.24s cubic-bezier(0.22, 1.22, 0.36, 1) backwards;
+      transition: transform 0.16s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.16s ease;
     }
     .wedge path.slice {
+      pointer-events: all;
       fill: rgba(255, 255, 255, 0.055);
       stroke: rgba(255, 255, 255, 0.14);
       stroke-width: 1.2;
@@ -986,19 +989,24 @@ function pickSupportedMimeType(): string {
     toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
+  let isClosing = false;
+
   function closeWheel(afterClose?: () => void) {
+    if (isClosing) return;
     if (recState === 'recording' || recState === 'paused') {
       // Never kill an active recording on backdrop click/Esc — minimize instead
       setMinimized(true);
       afterClose?.();
       return;
     }
+    isClosing = true;
     window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('paste', onPaste);
     backdrop.classList.add('closing');
     setTimeout(() => {
       host.remove();
       afterClose?.();
-    }, 180);
+    }, 170);
   }
 
   function setMinimized(min: boolean) {
@@ -1009,6 +1017,7 @@ function pickSupportedMimeType(): string {
   }
 
   host.__screenlyExpand = () => {
+    backdrop.style.visibility = 'visible';
     if (isMinimized) {
       setMinimized(false);
     } else if (recState === 'recording' || recState === 'paused') {
@@ -2235,14 +2244,15 @@ function pickSupportedMimeType(): string {
       openConvertWorkspace('images', e.dataTransfer.files);
     }
   });
-  window.addEventListener('paste', (e) => {
+  const onPaste = (e: ClipboardEvent) => {
     if (wheelMode !== 'convert') return;
     const files = e.clipboardData?.files;
     if (files && files.length > 0) {
       e.preventDefault();
       openConvertWorkspace('images', files);
     }
-  });
+  };
+  window.addEventListener('paste', onPaste);
 
   backBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -2293,6 +2303,11 @@ function pickSupportedMimeType(): string {
       if (stored.screenly_rec_prefs && typeof stored.screenly_rec_prefs === 'object') {
         Object.assign(recPrefs, DEFAULT_REC_PREFS, stored.screenly_rec_prefs);
       }
-      renderAll();
+      // Update hub & active states WITHOUT tearing down SVG wedges mid-click
+      renderHub();
+      renderMiniPill();
+      if (wheelMode === 'record') {
+        renderWedges();
+      }
     });
 })();
