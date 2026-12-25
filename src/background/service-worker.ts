@@ -176,8 +176,8 @@ async function finalizeCapture(params: {
     try {
       await chrome.scripting.executeScript({
         target: { tabId: activeTab.id },
-        args: [id, `${width} × ${height} px`],
-        func: (captureId: string, dims: string) => {
+        args: [id, `${width} × ${height} px`, pngDataUrl, buildFilename(mode, format)],
+        func: (captureId: string, dims: string, thumbUrl: string, dlName: string) => {
           const existing = document.getElementById('screenly-open-edit-pill');
           if (existing) existing.remove();
           const host = document.createElement('div');
@@ -186,39 +186,101 @@ async function finalizeCapture(params: {
           const shadow = host.attachShadow({ mode: 'closed' });
           shadow.innerHTML = `
             <style>
-              .pill {
-                display: inline-flex; align-items: center; gap: 10px;
-                padding: 8px 10px 8px 14px; border-radius: 999px;
-                background: rgba(17, 21, 31, 0.94); color: #f1f5f9;
-                border: 1px solid rgba(59, 130, 246, 0.45);
-                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(59, 130, 246, 0.25);
-                backdrop-filter: blur(14px); font-size: 12.5px; font-weight: 500;
+              .card {
+                display: inline-flex; align-items: center; gap: 12px;
+                padding: 8px 10px; border-radius: 16px;
+                background: rgba(15, 21, 34, 0.94); color: #f1f5f9;
+                border: 1px solid rgba(148, 163, 184, 0.22);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 28px rgba(59, 130, 246, 0.16);
+                backdrop-filter: blur(18px);
                 animation: slideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
               }
-              .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
-              .meta { color: #94a3b8; font-size: 11px; font-variant-numeric: tabular-nums; }
-              .btn {
-                border: 0; border-radius: 999px; padding: 5px 12px;
-                background: #3b82f6; color: #fff; font-size: 12px; font-weight: 600;
-                cursor: pointer; transition: background 0.15s ease;
+              .thumb {
+                width: 68px; height: 42px; border-radius: 8px; object-fit: cover;
+                border: 1px solid rgba(255, 255, 255, 0.12); background: #0b1020; flex-shrink: 0;
               }
-              .btn:hover { background: #2563eb; }
+              .info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+              .row1 { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #f8fafc; white-space: nowrap; }
+              .cam { width: 15px; height: 15px; color: #60a5fa; flex-shrink: 0; }
+              .dims {
+                padding: 2px 8px; border-radius: 999px;
+                background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(96, 165, 250, 0.35);
+                color: #93c5fd; font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+              }
+              .status { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+              .actions { display: flex; align-items: center; gap: 6px; margin-left: 4px; }
+              .icon-btn {
+                width: 32px; height: 32px; border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.06); color: #e2e8f0;
+                display: grid; place-items: center; cursor: pointer;
+                transition: background 0.15s ease, border-color 0.15s ease;
+              }
+              .icon-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.25); }
+              .icon-btn svg { width: 15px; height: 15px; }
+              .edit-btn {
+                display: inline-flex; align-items: center; gap: 6px;
+                height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
+                background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+                font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+                box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
+                transition: filter 0.15s ease, transform 0.15s ease;
+              }
+              .edit-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+              .edit-btn svg { width: 13px; height: 13px; }
               .close {
-                border: 0; background: transparent; color: #94a3b8;
-                font-size: 15px; line-height: 1; padding: 2px 5px; cursor: pointer;
+                width: 28px; height: 28px; border-radius: 50%;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.04); color: #94a3b8;
+                font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center;
               }
-              .close:hover { color: #fff; }
-              @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+              .close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+              @keyframes slideIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
             </style>
-            <div class="pill" role="status">
-              <span class="dot"></span>
-              <span>Screenshot captured</span>
-              <span class="meta">${dims}</span>
-              <button class="btn" id="open-edit-btn" type="button">Open to edit</button>
-              <button class="close" id="close-pill-btn" type="button" aria-label="Dismiss">×</button>
+            <div class="card" role="status">
+              <img class="thumb" src="${thumbUrl}" alt="Screenshot preview" />
+              <div class="info">
+                <div class="row1">
+                  <svg class="cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <span>Screenshot captured</span>
+                  <span class="dims">${dims}</span>
+                </div>
+                <div class="status" id="sc-status">✓ Ready to edit</div>
+              </div>
+              <div class="actions">
+                <button class="icon-btn" id="sc-copy" type="button" title="Copy to clipboard" aria-label="Copy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+                <button class="icon-btn" id="sc-dl" type="button" title="Download" aria-label="Download">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button class="edit-btn" id="open-edit-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <span>Open in Editor</span>
+                </button>
+                <button class="close" id="close-pill-btn" type="button" aria-label="Dismiss">×</button>
+              </div>
             </div>
           `;
-          const timer = window.setTimeout(() => host.remove(), 7500);
+          const statusEl = shadow.getElementById('sc-status');
+          const timer = window.setTimeout(() => host.remove(), 8000);
+          shadow.getElementById('sc-copy')?.addEventListener('click', async () => {
+            try {
+              const res = await fetch(thumbUrl);
+              const blob = await res.blob();
+              await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
+              if (statusEl) statusEl.textContent = '✓ Copied to clipboard';
+            } catch {
+              if (statusEl) statusEl.textContent = 'Copy unavailable on this page';
+            }
+          });
+          shadow.getElementById('sc-dl')?.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = thumbUrl;
+            a.download = dlName;
+            a.click();
+            if (statusEl) statusEl.textContent = '✓ Downloaded';
+          });
           shadow.getElementById('open-edit-btn')?.addEventListener('click', () => {
             window.clearTimeout(timer);
             try { chrome.runtime?.sendMessage?.({ type: 'OPEN_PREVIEW_BY_ID', id: captureId }); } catch {}
