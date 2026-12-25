@@ -1,96 +1,264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Screenly — Preview &amp; Export</title>
+    <title>Screenly — Image Editor</title>
     <link rel="stylesheet" href="./preview.css" />
   </head>
   <body>
-    <header class="topbar-wrap">
-      <div class="topbar-pill">
-        <div class="brand">
-          <div class="logo" aria-hidden="true">S</div>
-          <div>
-            <h1 id="page-title">Screenly Preview</h1>
-            <p id="meta" class="meta">Loading capture…</p>
+    <div id="app" class="app-shell">
+      <!-- 1. Top Navigation Bar -->
+      <header class="topbar">
+        <div class="tb-left">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-name">SCREENLY</span>
+            <span class="brand-sub">Image Editor</span>
+          </div>
+          <div class="file-chip">
+            <input id="top-filename" class="filename-input" type="text" value="screenly-capture" aria-label="Filename" />
+            <span id="top-dims" class="file-dims">0 × 0 px</span>
           </div>
         </div>
 
-        <div class="actions">
-          <button id="crop-btn" class="btn pill" type="button" title="Crop screenshot">✂ Crop</button>
-          <button id="apply-crop-btn" class="btn pill primary hidden" type="button">Apply Crop</button>
-          <button id="cancel-crop-btn" class="btn pill secondary hidden" type="button">Cancel</button>
-          <button id="reset-crop-btn" class="btn pill secondary hidden" type="button">Reset</button>
+        <div class="tb-center">
+          <div class="tb-group">
+            <button id="undo-btn" class="tb-icon-btn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+              <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button id="redo-btn" class="tb-icon-btn" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>
+              <svg viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+            </button>
+          </div>
 
-          <div class="dropdown">
-            <button id="edit-menu-btn" class="btn pill" type="button">✎ Annotate ▾</button>
-            <div id="edit-menu" class="dropdown-menu hidden">
-              <button class="btn pill tool-btn" data-tool="arrow" type="button">↗ Arrow</button>
-              <button class="btn pill tool-btn" data-tool="box" type="button">▭ Box</button>
-              <button class="btn pill tool-btn" data-tool="text" type="button">T Text</button>
-              <button class="btn pill tool-btn" data-tool="blur" type="button">░ Blur</button>
-              <button id="undo-btn" class="btn pill secondary" type="button">↶ Undo</button>
-              <button id="mockup-btn" class="btn pill" type="button">✨ Frame</button>
-              <div class="color-row" role="group" aria-label="Annotation color">
-                <button class="swatch active" data-color="#38bdf8" style="background:#38bdf8" type="button" title="Cyan"></button>
-                <button class="swatch" data-color="#ef4444" style="background:#ef4444" type="button" title="Red"></button>
-                <button class="swatch" data-color="#facc15" style="background:#facc15" type="button" title="Yellow"></button>
-                <button class="swatch" data-color="#22c55e" style="background:#22c55e" type="button" title="Green"></button>
-                <button class="swatch" data-color="#f8fafc" style="background:#f8fafc" type="button" title="White"></button>
+          <button id="quick-crop-btn" class="tb-pill" type="button" title="Crop">
+            <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            <span>Crop</span>
+          </button>
+
+          <button id="quick-annotate-btn" class="tb-pill" type="button" title="Annotate">
+            <svg viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            <span>Annotate</span>
+          </button>
+
+          <div class="dropdown-wrap">
+            <button id="tools-menu-btn" class="tb-pill" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Tools ▾</span>
+            </button>
+            <div id="tools-menu" class="menu-popover hidden">
+              <button data-quick="rotate90" type="button">Rotate 90° CW</button>
+              <button data-quick="flipH" type="button">Flip Horizontal</button>
+              <button data-quick="flipV" type="button">Flip Vertical</button>
+              <button data-quick="eyedropper" type="button">Color Picker</button>
+              <button data-quick="converter" type="button">Open in Converter</button>
+              <button data-quick="reset" class="danger-item" type="button">Reset Image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tb-right">
+          <div class="dropdown-wrap">
+            <button id="save-menu-btn" class="tb-pill primary" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Save As ▾</span>
+            </button>
+            <div id="save-menu" class="menu-popover hidden align-right">
+              <button data-export="png" type="button">Save as PNG (Lossless)</button>
+              <button data-export="jpg" type="button">Save as JPG</button>
+              <button data-export="webp" type="button">Save as WebP</button>
+              <button data-export="pdf" type="button">Save as PDF</button>
+            </div>
+          </div>
+
+          <button id="copy-btn" class="tb-pill" type="button" title="Copy to Clipboard (Ctrl+C)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy</span>
+          </button>
+
+          <button id="settings-btn" class="tb-icon-btn" type="button" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+          </button>
+
+          <div class="dropdown-wrap">
+            <button id="more-menu-btn" class="tb-icon-btn" type="button" title="More options" aria-label="More options">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
+            <div id="more-menu" class="menu-popover hidden align-right">
+              <button id="toggle-left-btn" type="button">Collapse Left Toolbar</button>
+              <button id="toggle-right-btn" type="button">Toggle Properties Panel</button>
+              <button id="open-history-btn" type="button">Capture History</button>
+              <button id="toggle-theme-btn" type="button">Switch Light / Dark</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- 2. Collapsible Left Editing Toolbar -->
+        <aside id="left-rail" class="left-rail" aria-label="Editing tools">
+          <button class="tool-btn active" data-tool="select" type="button" title="Select / Move (V)">
+            <svg viewBox="0 0 24 24"><path d="m4 4 7 17 2.5-7.5L21 11Z"/></svg>
+            <span>Select</span>
+          </button>
+          <button class="tool-btn" data-tool="crop" type="button" title="Crop (C)">
+            <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            <span>Crop</span>
+          </button>
+          <button class="tool-btn" data-tool="pen" type="button" title="Freehand Pen (P)">
+            <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            <span>Pen</span>
+          </button>
+          <button class="tool-btn" data-tool="highlighter" type="button" title="Highlighter (H)">
+            <svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+            <span>Highlight</span>
+          </button>
+          <button class="tool-btn" data-tool="text" type="button" title="Text (T)">
+            <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span>Text</span>
+          </button>
+          <button class="tool-btn" data-tool="arrow" type="button" title="Arrow (A)">
+            <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>
+            <span>Arrow</span>
+          </button>
+          <button class="tool-btn" data-tool="shape" type="button" title="Shapes & Markers (S)">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="16.5" cy="16.5" r="4.5"/></svg>
+            <span>Shapes</span>
+          </button>
+          <button class="tool-btn" data-tool="blur" type="button" title="Blur Region (B)">
+            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span>Blur</span>
+          </button>
+          <button class="tool-btn" data-tool="pixelate" type="button" title="Pixelate Region (X)">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>
+            <span>Pixelate</span>
+          </button>
+          <button class="tool-btn" data-tool="redact" type="button" title="Solid Redact (Permanent)">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" opacity="0.65"/></svg>
+            <span>Redact</span>
+          </button>
+          <button class="tool-btn" data-tool="adjust" type="button" title="Image Adjustments">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Adjust</span>
+          </button>
+          <button class="tool-btn" data-tool="resize" type="button" title="Resize Image">
+            <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Resize</span>
+          </button>
+
+          <button id="collapse-rail-btn" class="tool-btn rail-collapse" type="button" title="Collapse toolbar">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Hide</span>
+          </button>
+        </aside>
+
+        <!-- 3. Central Editing Canvas -->
+        <main id="canvas-stage" class="canvas-stage">
+          <div id="canvas-viewport" class="canvas-viewport">
+            <div id="canvas-frame" class="canvas-frame">
+              <canvas id="editor-canvas" class="editor-canvas"></canvas>
+              <img id="before-img" class="before-img hidden" alt="Original screenshot" />
+              <div id="crop-overlay" class="crop-overlay hidden">
+                <div id="crop-box" class="crop-box"></div>
+              </div>
+              <input id="inline-text-input" class="inline-text-input hidden" type="text" placeholder="Type & press Enter…" />
+            </div>
+          </div>
+          <div id="compare-badge" class="compare-badge hidden">BEFORE (Original)</div>
+        </main>
+
+        <!-- 4. Dynamic Right-Side Properties Panel -->
+        <aside id="right-panel" class="right-panel" aria-label="Tool properties and export">
+          <div id="props-content" class="props-card"></div>
+
+          <div class="export-card">
+            <div class="card-title-row">
+              <strong>Save &amp; Export</strong>
+              <span id="est-size" class="est-pill">—</span>
+            </div>
+
+            <div class="field">
+              <label for="exp-format">Format</label>
+              <select id="exp-format" class="control">
+                <option value="png">PNG (Lossless)</option>
+                <option value="jpg">JPG</option>
+                <option value="webp">WebP</option>
+                <option value="pdf">PDF Document</option>
+              </select>
+            </div>
+
+            <div id="exp-quality-row" class="field hidden">
+              <label for="exp-quality">Quality <span id="exp-quality-val">92%</span></label>
+              <input id="exp-quality" type="range" min="0.5" max="1" step="0.02" value="0.92" />
+            </div>
+
+            <div id="exp-pdf-row" class="split-2 hidden">
+              <div class="field">
+                <label for="exp-pdf-size">Paper</label>
+                <select id="exp-pdf-size" class="control">
+                  <option value="auto">Auto</option>
+                  <option value="a4-portrait">A4</option>
+                  <option value="letter-portrait">Letter</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="exp-pdf-orient">Orient.</label>
+                <select id="exp-pdf-orient" class="control">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
               </div>
             </div>
-          </div>
 
-          <div class="dropdown">
-            <button id="save-menu-btn" class="btn pill primary" type="button">Save As ▾</button>
-            <div id="save-menu" class="dropdown-menu hidden" style="width: 170px;">
-              <button class="btn pill" data-export="png" type="button">PNG</button>
-              <button class="btn pill" data-export="jpg" type="button">JPG</button>
-              <button class="btn pill" data-export="webp" type="button">WebP</button>
-              <button class="btn pill" data-export="pdf" type="button">PDF</button>
-              <button id="quality-btn" class="btn pill secondary" type="button" style="width:100%;font-size:11px;">Quality: 92%</button>
-            </div>
+            <button id="exp-save-btn" class="tb-pill primary full" type="button">Save As…</button>
           </div>
-          <button id="copy-btn" class="btn pill secondary" type="button">Copy</button>
-        </div>
-
-        <div class="right-actions">
-          <button id="history-btn" class="btn pill secondary" type="button" title="Recent captures">🕒</button>
-          <button id="settings-btn" class="btn pill secondary" type="button" title="Settings, Demo & Developer">⚙</button>
-        </div>
+        </aside>
       </div>
-    </header>
 
-    <aside id="history-drawer" class="history-drawer hidden" aria-label="Recent captures">
-      <div class="history-head">
-        <strong>Recent Captures</strong>
-        <button id="close-history-btn" class="btn pill secondary" type="button">✕</button>
+      <!-- 5. Bottom Navigation Bar -->
+      <footer class="bottom-bar">
+        <div class="bb-left">
+          <div id="thumb-strip" class="thumb-strip"></div>
+          <input id="add-img-input" type="file" accept="image/*" multiple class="hidden" />
+          <button id="add-img-btn" class="add-img-btn" type="button" title="Add image tab">+ Add Image</button>
+        </div>
+
+        <div class="bb-center">
+          <button id="zoom-out-btn" class="tb-icon-btn sm" type="button" title="Zoom out (-)">−</button>
+          <button id="zoom-fit-btn" class="bb-pill active" type="button">Fit</button>
+          <button id="zoom-100-btn" class="bb-pill" type="button">100%</button>
+          <button id="zoom-in-btn" class="tb-icon-btn sm" type="button" title="Zoom in (+)">+</button>
+          <span id="zoom-pct" class="zoom-pct">Fit</span>
+        </div>
+
+        <div class="bb-right">
+          <button id="compare-btn" class="tb-icon-btn sm" type="button" title="Hold or click for Before / After comparison" aria-label="Before / After">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </button>
+          <button id="fullscreen-btn" class="tb-icon-btn sm" type="button" title="Fullscreen workspace" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button id="panel-toggle-btn" class="tb-icon-btn sm" type="button" title="Toggle properties panel" aria-label="Toggle properties panel">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- History Drawer -->
+    <aside id="history-drawer" class="history-drawer hidden" aria-label="Capture History">
+      <div class="card-title-row">
+        <strong>Capture History</strong>
+        <button id="close-history-btn" class="tb-icon-btn sm" type="button">✕</button>
       </div>
       <div id="history-list" class="history-list"></div>
     </aside>
 
-    <main class="stage">
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
-      <div id="mockup-frame" class="mockup-frame">
-        <div id="canvas-wrap" class="canvas-wrap">
-          <img id="preview-img" alt="Captured screenshot preview" draggable="false" />
-          <canvas id="draw-canvas" class="draw-canvas"></canvas>
-          <input id="inline-text-input" class="inline-text-input hidden" type="text" placeholder="Type & press Enter…" />
-          <div id="crop-overlay" class="crop-overlay hidden">
-            <div id="crop-box" class="crop-box"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bottom-zoom-pill" role="group" aria-label="Zoom controls">
-        <button id="bottom-zoom-out" class="btn pill secondary" type="button" title="Zoom out">−</button>
-        <button id="bottom-fit-btn" class="btn pill active" type="button" title="Fit entire screenshot">Fit</button>
-        <button id="bottom-full-btn" class="btn pill" type="button" title="View full 100% resolution">⤢ Full (100%)</button>
-        <button id="bottom-zoom-in" class="btn pill secondary" type="button" title="Zoom in">+</button>
-      </div>
-    </main>
-
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="./preview.ts"></script>
   </body>
 </html>
