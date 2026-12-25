@@ -61,7 +61,7 @@ const ICONS = {
   webcam: `<circle cx="12" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/><path d="M7 20h10M9 16l-1 4M15 16l1 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
   quality: `<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
   history: `<path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-  settings: `<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  settings: `<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
   back: `<path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
   camera: `<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/>`,
   pause: `<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>`,
@@ -186,34 +186,108 @@ function pickSupportedMimeType(): string {
     }
 
     .mode-bar {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
+      z-index: 30;
       animation: dropIn 0.28s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+    }
+    .mode-pill {
+      cursor: pointer;
+    }
+    .mode-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(13, 18, 32, 0.94);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 40;
+      animation: dropIn 0.16s ease-out forwards;
+    }
+    .mode-menu.hidden {
+      display: none !important;
+    }
+    .mode-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .mode-menu-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .mode-menu-item.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+    .mode-menu-item[data-mode="record"].active {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+    .mode-menu-item[data-mode="convert"].active {
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+    }
+    .mode-menu-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
     }
     .mode-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
+      gap: 10px;
+      padding: 10px 20px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.64);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid var(--accent-border);
+      background: rgba(13, 20, 36, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--accent-glow);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.22),
+        0 8px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .backdrop[data-mode="record"] .mode-pill {
-      border-color: var(--rec-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--rec-glow);
+      background: linear-gradient(180deg, rgba(36, 40, 56, 0.72) 0%, rgba(18, 20, 30, 0.84) 100%);
+      border-color: rgba(255, 77, 115, 0.38);
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.5),
+        0 0 22px rgba(244, 63, 94, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
     .backdrop[data-mode="convert"] .mode-pill {
-      border-color: var(--conv-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--conv-glow);
+      background: linear-gradient(180deg, rgba(36, 26, 60, 0.92), rgba(20, 17, 34, 0.92));
+      border: 1.5px solid rgba(168, 85, 247, 0.85);
+      box-shadow:
+        0 0 20px rgba(139, 92, 246, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .mode-icon {
       width: 16px;
@@ -265,29 +339,31 @@ function pickSupportedMimeType(): string {
       width: min(464px, 92vw);
       height: min(464px, 92vw);
       border-radius: 50%;
-      background: var(--glass-bg);
-      backdrop-filter: blur(30px) saturate(185%);
-      -webkit-backdrop-filter: blur(30px) saturate(185%);
-      border: 1.25px solid var(--glass-border);
+      background: rgba(12, 16, 28, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       box-shadow:
-        0 28px 72px rgba(0, 0, 0, 0.56),
-        inset 0 1px 2px rgba(255, 255, 255, 0.24);
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
       animation: popIn 0.3s cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .backdrop[data-mode="record"] .wheel-wrap {
-      border-color: rgba(244, 63, 94, 0.36);
+      border-color: rgba(255, 255, 255, 0.1);
+      background: radial-gradient(circle at 50% 50%, rgba(18, 21, 32, 0.85) 0%, rgba(10, 12, 19, 0.92) 100%);
       box-shadow:
-        0 28px 72px rgba(0, 0, 0, 0.58),
-        0 0 36px rgba(244, 63, 94, 0.16),
-        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        0 28px 80px rgba(0, 0, 0, 0.78),
+        0 0 70px rgba(225, 29, 72, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.12);
     }
     .backdrop[data-mode="convert"] .wheel-wrap {
-      border-color: rgba(168, 85, 247, 0.42);
+      border-color: rgba(167, 139, 250, 0.22);
+      background: rgba(16, 15, 26, 0.48);
       box-shadow:
-        0 28px 72px rgba(0, 0, 0, 0.58),
-        0 0 36px rgba(168, 85, 247, 0.18),
-        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(124, 58, 237, 0.14),
+        inset 0 1px 2px rgba(255, 255, 255, 0.08);
     }
     .wheel-wrap.drag-over {
       border-color: #c084fc !important;
@@ -321,10 +397,10 @@ function pickSupportedMimeType(): string {
     }
   .wedge path.slice {
       pointer-events: all;
-      fill: rgba(19, 27, 46, 0.72);
-      stroke: rgba(148, 163, 184, 0.22);
-      stroke-width: 1.3;
-      transition: fill 0.18s ease, stroke 0.18s ease;
+      fill: rgba(20, 26, 42, 0.78);
+      stroke: rgba(255, 255, 255, 0.09);
+      stroke-width: 1.2;
+      transition: fill 0.2s ease, stroke 0.2s ease;
     }
     .wedge:hover,
     .wedge:focus-visible {
@@ -354,14 +430,24 @@ function pickSupportedMimeType(): string {
       fill: rgba(244, 63, 94, 0.2);
       stroke: rgba(251, 113, 133, 0.88);
     }
+    .backdrop[data-mode="convert"] .wedge path.slice {
+      fill: rgba(28, 26, 44, 0.86);
+      stroke: rgba(255, 255, 255, 0.13);
+      stroke-width: 1.15;
+    }
     .backdrop[data-mode="convert"] .wedge:hover,
     .backdrop[data-mode="convert"] .wedge:focus-visible {
-      filter: drop-shadow(0 0 15px var(--conv-glow));
+      transform: scale(1.018);
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.3));
     }
     .backdrop[data-mode="convert"] .wedge:hover path.slice,
     .backdrop[data-mode="convert"] .wedge:focus-visible path.slice {
-      fill: rgba(168, 85, 247, 0.24);
-      stroke: rgba(192, 132, 252, 0.92);
+      fill: rgba(54, 38, 92, 0.92);
+      stroke: rgba(168, 85, 247, 0.68);
+    }
+    .backdrop[data-mode="convert"] .wedge:hover g.icon,
+    .backdrop[data-mode="convert"] .wedge:focus-visible g.icon {
+      color: #c4b5fd;
     }
     .wedge.accent-purple:hover,
     .wedge.accent-purple:focus-visible {
@@ -372,32 +458,149 @@ function pickSupportedMimeType(): string {
       fill: rgba(168, 85, 247, 0.24);
       stroke: rgba(192, 132, 252, 0.9);
     }
+    .backdrop[data-mode="tools"] .mode-pill {
+      background:
+        linear-gradient(rgba(16, 28, 52, 0.92), rgba(22, 30, 62, 0.92)) padding-box,
+        linear-gradient(110deg, #38bdf8 0%, #6366f1 55%, #818cf8 100%) border-box;
+      border: 1.5px solid transparent;
+      box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.24),
+        0 0 42px rgba(99, 102, 241, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .backdrop[data-mode="tools"] .wheel-wrap {
+      border-color: rgba(148, 163, 184, 0.18);
+      background: radial-gradient(circle at 50% 50%, rgba(11, 18, 36, 0.48), rgba(8, 13, 26, 0.82) 82%, rgba(13, 21, 42, 0.92));
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.62),
+        0 0 44px rgba(56, 189, 248, 0.1),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    }
+    .backdrop[data-mode="tools"] .wedge path.slice {
+      fill: rgba(13, 20, 38, 0.86);
+      stroke: rgba(148, 163, 184, 0.18);
+      stroke-width: 1.15;
+    }
+    .backdrop[data-mode="tools"] .wedge:hover,
+    .backdrop[data-mode="tools"] .wedge:focus-visible {
+      transform: scale(1.018);
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.28));
+    }
+    .backdrop[data-mode="tools"] .wedge:hover path.slice,
+    .backdrop[data-mode="tools"] .wedge:focus-visible path.slice {
+      fill: rgba(22, 36, 66, 0.95);
+      stroke: rgba(56, 189, 248, 0.72);
+    }
+    .backdrop[data-mode="tools"] .wedge:hover g.icon,
+    .backdrop[data-mode="tools"] .wedge:focus-visible g.icon {
+      color: #38bdf8;
+    }
+    .backdrop[data-mode="tools"] .hub {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(22, 33, 60, 0.96) 0%, rgba(10, 15, 30, 0.97) 100%) padding-box,
+        linear-gradient(155deg, rgba(129, 140, 248, 0.85) 0%, rgba(56, 189, 248, 0.9) 55%, rgba(168, 85, 247, 0.75) 100%) border-box;
+      border: 1.5px solid transparent;
+      box-shadow:
+        0 18px 45px rgba(2, 6, 23, 0.75),
+        0 0 28px rgba(56, 189, 248, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+    .tools-hub-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .tools-hub-preview-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #38bdf8;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .tools-hub-btn {
+      margin-top: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 29, 56, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tools-hub-btn:hover {
+      background: rgba(24, 48, 88, 0.95);
+      border-color: rgba(56, 189, 248, 0.85);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+      transform: translateY(-1px);
+    }
+    .tools-hub-shortcut {
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(71, 85, 105, 0.8);
+      color: #7dd3fc;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     .backdrop[data-mode="convert"] .hub {
-      border-color: rgba(168, 85, 247, 0.52);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(168, 85, 247, 0.22);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(139, 92, 246, 0.22), transparent 62%),
+        linear-gradient(180deg, rgba(26, 23, 42, 0.94), rgba(16, 15, 28, 0.97));
+      border: 1.75px solid rgba(168, 85, 247, 0.85);
+      box-shadow:
+        0 0 28px rgba(139, 92, 246, 0.38),
+        inset 0 1px 1px rgba(255, 255, 255, 0.16),
+        inset 0 -16px 28px rgba(0, 0, 0, 0.35);
     }
     .conv-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       width: 100%;
-      max-width: 138px;
-      padding: 6px 10px;
+      max-width: 142px;
+      height: 32px;
+      padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid rgba(192, 132, 252, 0.55);
-      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      border: none;
+      background: linear-gradient(90deg, #9b6dff 0%, #7c3aed 100%);
+      box-shadow:
+        0 6px 20px rgba(124, 58, 237, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
       color: #fff;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .conv-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
-    .conv-btn.secondary {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
       font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .conv-btn:hover {
+      transform: scale(1.03);
+      filter: brightness(1.08);
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.62);
+    }
+    .conv-btn.secondary {
+      height: 26px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: none;
+      font-size: 10px;
+      font-weight: 500;
     }
     .conv-btn svg { width: 13px; height: 13px; }
     .wedge.active path.slice {
@@ -416,19 +619,96 @@ function pickSupportedMimeType(): string {
       pointer-events: none;
     }
     .wedge.accent-red g.icon {
-      color: #fb7185;
+      color: #f87171;
     }
     .wedge[data-id="color-picker"] g.icon {
-      color: #a5b4fc;
+      color: #c4b5fd;
     }
     .wedge[data-id="entire-screen"] g.icon {
-      color: #bae6fd;
-    }
-    .wedge[data-id="more-tools"] path.slice {
-      fill: rgba(18, 38, 42, 0.72);
+      color: #cbd5e1;
     }
     .wedge[data-id="more-tools"] g.icon {
-      color: #99f6e4;
+      color: #cbd5e1;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="screen-record"] g.icon { color: #fb7185; }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="color-picker"] g.icon { color: #a78bfa; }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="convert"] g.icon { color: #6ee7b7; }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="more-tools"] g.icon { color: #a5b4fc; }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="entire-screen"] g.icon,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="full-page"] g.icon,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="visible-page"] g.icon { color: #7dd3fc; }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="capture-area"] g.icon { color: #67e8f9; }
+    .backdrop[data-mode="screenshot"] .mode-pill {
+      background:
+        linear-gradient(rgba(11, 16, 30, 0.88), rgba(11, 16, 30, 0.88)) padding-box,
+        linear-gradient(115deg, #22d3ee 0%, #3b82f6 50%, #6366f1 100%) border-box;
+      border: 1.5px solid transparent;
+      box-shadow:
+        0 0 28px -3px rgba(56, 189, 248, 0.34),
+        0 12px 28px -6px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .backdrop[data-mode="screenshot"] .wedge path.slice {
+      fill: rgba(14, 20, 35, 0.82);
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 1.15;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="screen-record"] path.slice {
+      fill: rgba(44, 18, 28, 0.76);
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="color-picker"] path.slice {
+      fill: rgba(28, 22, 52, 0.76);
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="convert"] path.slice {
+      fill: rgba(14, 38, 42, 0.76);
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="more-tools"] path.slice {
+      fill: rgba(14, 36, 32, 0.76);
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="entire-screen"] path.slice,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="full-page"] path.slice,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="visible-page"] path.slice,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="capture-area"] path.slice {
+      fill: rgba(14, 24, 44, 0.78);
+    }
+    .backdrop[data-mode="screenshot"] .wedge:hover g.icon {
+      filter: drop-shadow(0 0 10px currentColor);
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="screen-record"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #fb7185;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="color-picker"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #a78bfa;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="convert"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #34d399;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="more-tools"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #818cf8;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="entire-screen"]:hover path.slice,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="full-page"]:hover path.slice,
+    .backdrop[data-mode="screenshot"] .wedge[data-id="visible-page"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #38bdf8;
+    }
+    .backdrop[data-mode="screenshot"] .wedge[data-id="capture-area"]:hover path.slice {
+      fill: rgba(22, 33, 56, 0.9);
+      stroke: #22d3ee;
+    }
+    .backdrop[data-mode="screenshot"] .wedge .icon-well {
+      fill: rgba(255, 255, 255, 0.06);
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 1;
+      transition: fill 0.2s ease, stroke 0.2s ease;
+    }
+    .backdrop[data-mode="screenshot"] .wedge:hover .icon-well {
+      fill: rgba(255, 255, 255, 0.11);
+      stroke: rgba(255, 255, 255, 0.26);
     }
     .wedge.active g.icon {
       color: #7dd3fc;
@@ -470,11 +750,13 @@ function pickSupportedMimeType(): string {
       min-height: 162px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: var(--glass-hub);
+      background:
+        radial-gradient(circle at 50% 25%, #162038 0%, #0b1020 75%) padding-box,
+        linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #38bdf8 100%) border-box;
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1.5px solid rgba(56, 189, 248, 0.72);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.34), 0 0 54px rgba(99, 102, 241, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      border: 2px solid transparent;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.28), 0 0 60px rgba(99, 102, 241, 0.16);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -486,8 +768,14 @@ function pickSupportedMimeType(): string {
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .backdrop[data-mode="record"] .hub {
-      border-color: rgba(244, 63, 94, 0.45);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(244, 63, 94, 0.18);
+      background:
+        radial-gradient(circle at 50% 24%, rgba(225, 45, 86, 0.16) 0%, transparent 62%),
+        linear-gradient(180deg, rgba(24, 27, 40, 0.94) 0%, rgba(13, 15, 24, 0.97) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.16),
+        0 0 28px rgba(225, 45, 86, 0.12);
     }
     .hub[data-state="capturing"],
     .hub[data-state="processing"],
@@ -502,15 +790,16 @@ function pickSupportedMimeType(): string {
       gap: 6px;
     }
     .hub-logo {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 52%, #6366f1 100%);
       color: #ffffff;
-      font: 800 13px/1 system-ui, sans-serif;
+      font: 800 15px/1 system-ui, sans-serif;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45), 0 0 24px -4px rgba(56, 189, 248, 0.55);
     }
     .hub-title {
       font-size: 13px;
@@ -547,7 +836,7 @@ function pickSupportedMimeType(): string {
     .fmt-btn.active {
       background: linear-gradient(135deg, #38bdf8, #6366f1);
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
     }
     .fmt-btn:focus-visible,
     .hub-chip:focus-visible,
@@ -919,16 +1208,36 @@ function pickSupportedMimeType(): string {
   }
 
   function wedgePath(startDeg: number, endDeg: number): string {
-    const p1 = polar(R_OUTER, startDeg);
-    const p2 = polar(R_OUTER, endDeg);
-    const p3 = polar(R_INNER, endDeg);
-    const p4 = polar(R_INNER, startDeg);
-    const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+    const cornerR = 10;
+    const dOut = (cornerR / R_OUTER) * (180 / Math.PI);
+    const dIn = (cornerR / R_INNER) * (180 / Math.PI);
+
+    const oStart = polar(R_OUTER, startDeg + dOut);
+    const oEnd = polar(R_OUTER, endDeg - dOut);
+    const oStartRad = polar(R_OUTER - cornerR, startDeg);
+    const oEndRad = polar(R_OUTER - cornerR, endDeg);
+
+    const iEndRad = polar(R_INNER + cornerR, endDeg);
+    const iStartRad = polar(R_INNER + cornerR, startDeg);
+    const iEnd = polar(R_INNER, endDeg - dIn);
+    const iStart = polar(R_INNER, startDeg + dIn);
+
+    const c1 = polar(R_OUTER, startDeg);
+    const c2 = polar(R_OUTER, endDeg);
+    const c3 = polar(R_INNER, endDeg);
+    const c4 = polar(R_INNER, startDeg);
+
+    const largeArc = endDeg - startDeg - dOut * 2 > 180 ? 1 : 0;
     return [
-      `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-      `A ${R_OUTER} ${R_OUTER} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
-      `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-      `A ${R_INNER} ${R_INNER} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+      `M ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
+      `A ${R_OUTER} ${R_OUTER} 0 ${largeArc} 1 ${oEnd.x.toFixed(2)} ${oEnd.y.toFixed(2)}`,
+      `Q ${c2.x.toFixed(2)} ${c2.y.toFixed(2)} ${oEndRad.x.toFixed(2)} ${oEndRad.y.toFixed(2)}`,
+      `L ${iEndRad.x.toFixed(2)} ${iEndRad.y.toFixed(2)}`,
+      `Q ${c3.x.toFixed(2)} ${c3.y.toFixed(2)} ${iEnd.x.toFixed(2)} ${iEnd.y.toFixed(2)}`,
+      `A ${R_INNER} ${R_INNER} 0 ${largeArc} 0 ${iStart.x.toFixed(2)} ${iStart.y.toFixed(2)}`,
+      `Q ${c4.x.toFixed(2)} ${c4.y.toFixed(2)} ${iStartRad.x.toFixed(2)} ${iStartRad.y.toFixed(2)}`,
+      `L ${oStartRad.x.toFixed(2)} ${oStartRad.y.toFixed(2)}`,
+      `Q ${c1.x.toFixed(2)} ${c1.y.toFixed(2)} ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
       'Z',
     ].join(' ');
   }
@@ -939,6 +1248,8 @@ function pickSupportedMimeType(): string {
     endDeg: number;
     title: string;
     sub: string;
+    detail?: string;
+    shortcut?: string;
     icon: string;
     accentRed?: boolean;
     accentPurple?: boolean;
@@ -990,10 +1301,53 @@ function pickSupportedMimeType(): string {
   backBtn.setAttribute('aria-label', 'Back to Screenshot wheel');
   backBtn.innerHTML = `<svg viewBox="0 0 24 24">${ICONS.back}</svg><span>Back</span>`;
 
-  const modePill = document.createElement('div');
+  const modePill = document.createElement('button');
+  modePill.type = 'button';
   modePill.className = 'mode-pill';
+  modePill.setAttribute('aria-haspopup', 'menu');
+  modePill.setAttribute('aria-expanded', 'false');
 
-  modeBar.append(backBtn, modePill);
+  const modeMenu = document.createElement('div');
+  modeMenu.className = 'mode-menu hidden';
+  modeMenu.setAttribute('role', 'menu');
+
+  const ORBIT_OPTIONS: Array<{ mode: WheelMode; label: string; color: string; icon: string }> = [
+    { mode: 'screenshot', label: 'Screenshot Mode', color: '#38bdf8', icon: ICONS.camera },
+    { mode: 'record', label: 'Screen Record', color: '#f87171', icon: ICONS.record },
+    { mode: 'convert', label: 'Convert — Universal', color: '#c084fc', icon: ICONS.convert },
+    { mode: 'tools', label: 'More Tools', color: '#38bdf8', icon: ICONS.moreTools },
+  ];
+
+  modeMenu.innerHTML = ORBIT_OPTIONS.map(
+    (opt) =>
+      `<button type="button" class="mode-menu-item" role="menuitem" data-mode="${opt.mode}">
+        <span style="color:${opt.color};display:inline-flex;"><svg viewBox="0 0 24 24">${opt.icon}</svg></span>
+        <span>${opt.label}</span>
+      </button>`
+  ).join('');
+
+  modePill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = modeMenu.classList.toggle('hidden');
+    modePill.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  modeMenu.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((item) => {
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const target = item.dataset.mode as WheelMode;
+      modeMenu.classList.add('hidden');
+      modePill.setAttribute('aria-expanded', 'false');
+      if (target) switchMode(target);
+    });
+  });
+
+  backdrop.addEventListener('click', () => {
+    modeMenu.classList.add('hidden');
+    modePill.setAttribute('aria-expanded', 'false');
+  });
+
+  modeBar.append(backBtn, modePill, modeMenu);
 
   const wheelWrap = document.createElement('div');
   wheelWrap.className = 'wheel-wrap';
@@ -1548,16 +1902,15 @@ function pickSupportedMimeType(): string {
       closeWheel();
     };
     return [
-      // Left half (top to bottom)
-      { id: 'mt-ruler', startDeg: 315, endDeg: 360, title: 'Ruler & Measure', sub: 'Measure pixels', icon: ICONS.ruler, ariaLabel: 'Ruler and Measure', onSelect: () => runRulerTool() },
-      { id: 'mt-font', startDeg: 270, endDeg: 315, title: 'Font Inspector', sub: 'Identify type', icon: ICONS.font, ariaLabel: 'Font Inspector', onSelect: () => runFontInspector() },
-      { id: 'mt-resize', startDeg: 225, endDeg: 270, title: 'Image Resize', sub: 'Change size', icon: ICONS.resize, ariaLabel: 'Image Resize', onSelect: () => openTool('resize') },
-      { id: 'mt-compress', startDeg: 180, endDeg: 225, title: 'Image Compress', sub: 'Reduce size', icon: ICONS.compress, ariaLabel: 'Image Compress', onSelect: () => openTool('compress') },
-      // Right half (top to bottom)
-      { id: 'mt-ocr', startDeg: 0, endDeg: 45, title: 'OCR', sub: 'Extract text', icon: ICONS.ocr, ariaLabel: 'OCR Text Extractor', onSelect: () => openTool('ocr') },
-      { id: 'mt-redact', startDeg: 45, endDeg: 90, title: 'Blur & Redact', sub: 'Hide private', icon: ICONS.blur, ariaLabel: 'Blur and Redact', onSelect: () => openTool('redact') },
-      { id: 'mt-qr', startDeg: 90, endDeg: 135, title: 'QR Code', sub: 'Create or scan', icon: ICONS.qr, ariaLabel: 'QR Code Generator and Scanner', onSelect: () => openTool('qr') },
-      { id: 'mt-guide', startDeg: 135, endDeg: 180, title: 'Visual Guide', sub: 'Step-by-step', icon: ICONS.guide, ariaLabel: 'Visual Guide Builder', onSelect: () => openTool('guide') },
+      // Ordered clockwise starting from top-left (11 o'clock)
+      { id: 'mt-ruler', startDeg: 315, endDeg: 360, title: 'Ruler & Measure', sub: 'Measure pixels', detail: 'Drag on page to measure exact pixel distances', shortcut: 'Alt + R', icon: ICONS.ruler, ariaLabel: 'Ruler and Measure', onSelect: () => runRulerTool() },
+      { id: 'mt-ocr', startDeg: 0, endDeg: 45, title: 'OCR', sub: 'Extract text', detail: 'Select any image or area to copy text instantly', shortcut: 'Alt + O', icon: ICONS.ocr, ariaLabel: 'OCR Text Extractor', onSelect: () => openTool('ocr') },
+      { id: 'mt-redact', startDeg: 45, endDeg: 90, title: 'Blur & Redact', sub: 'Hide private', detail: 'Blur or redact sensitive data before capture', shortcut: 'Alt + B', icon: ICONS.blur, ariaLabel: 'Blur and Redact', onSelect: () => openTool('redact') },
+      { id: 'mt-qr', startDeg: 90, endDeg: 135, title: 'QR Code', sub: 'Create or scan', detail: 'Generate a QR code for this tab or scan on screen', shortcut: 'Alt + Q', icon: ICONS.qr, ariaLabel: 'QR Code Generator and Scanner', onSelect: () => openTool('qr') },
+      { id: 'mt-guide', startDeg: 135, endDeg: 180, title: 'Visual Guide', sub: 'Step-by-step', detail: 'Build clean step-by-step visual instructions', shortcut: 'Alt + G', icon: ICONS.guide, ariaLabel: 'Visual Guide Builder', onSelect: () => openTool('guide') },
+      { id: 'mt-compress', startDeg: 180, endDeg: 225, title: 'Image Compress', sub: 'Reduce size', detail: 'Smart compression for faster local sharing', shortcut: 'Alt + C', icon: ICONS.compress, ariaLabel: 'Image Compress', onSelect: () => openTool('compress') },
+      { id: 'mt-resize', startDeg: 225, endDeg: 270, title: 'Image Resize', sub: 'Change size', detail: 'Crop or scale captures to exact dimensions', shortcut: 'Alt + S', icon: ICONS.resize, ariaLabel: 'Image Resize', onSelect: () => openTool('resize') },
+      { id: 'mt-font', startDeg: 270, endDeg: 315, title: 'Font Inspector', sub: 'Identify type', detail: 'Hover any text to inspect font family, size & weight', shortcut: 'Alt + F', icon: ICONS.font, ariaLabel: 'Font Inspector', onSelect: () => runFontInspector() },
     ];
   }
 
@@ -2355,18 +2708,22 @@ function pickSupportedMimeType(): string {
   }
 
   function renderModeBar() {
+    modeMenu.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((item) => {
+      item.classList.toggle('active', item.dataset.mode === wheelMode);
+    });
+    const chev = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;margin-left:2px"><path d="m6 9 6 6 6-6"/></svg>`;
     if (wheelMode === 'screenshot') {
       backBtn.classList.add('hidden');
-      modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;margin-left:2px"><path d="m6 9 6 6 6-6"/></svg>`;
+      modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span>${chev}`;
     } else if (wheelMode === 'convert') {
       backBtn.classList.remove('hidden');
-      modePill.innerHTML = `<span class="mode-icon" style="color:#c084fc"><svg viewBox="0 0 24 24">${ICONS.convert}</svg></span><span>Convert — Universal</span>`;
+      modePill.innerHTML = `<span class="mode-icon" style="color:#b78bfa"><svg viewBox="0 0 24 24">${ICONS.convert}</svg></span><span>Convert — Universal</span>${chev}`;
     } else if (wheelMode === 'tools') {
       backBtn.classList.remove('hidden');
-      modePill.innerHTML = `<span class="mode-icon" style="color:#38bdf8"><svg viewBox="0 0 24 24">${ICONS.moreTools}</svg></span><span>More Tools</span>`;
+      modePill.innerHTML = `<span class="mode-icon" style="color:#38bdf8"><svg viewBox="0 0 24 24">${ICONS.moreTools}</svg></span><span>More Tools</span>${chev}`;
     } else {
       backBtn.classList.remove('hidden');
-      modePill.innerHTML = `<span class="rec-dot"></span><span>Screen Record</span>`;
+      modePill.innerHTML = `<span class="rec-dot"></span><span>Screen Record</span>${chev}`;
     }
   }
 
@@ -2423,6 +2780,16 @@ function pickSupportedMimeType(): string {
       subEl.textContent = def.sub;
 
       g.append(path, iconGroup, titleEl, subEl);
+      g.addEventListener('mouseenter', () => {
+        if (wheelMode === 'tools' && def.detail) {
+          renderToolsHubPreview(def);
+        }
+      });
+      g.addEventListener('mouseleave', () => {
+        if (wheelMode === 'tools') {
+          renderHub();
+        }
+      });
       g.addEventListener('click', (e) => {
         e.stopPropagation();
         def.onSelect();
@@ -2439,6 +2806,17 @@ function pickSupportedMimeType(): string {
     });
   }
 
+  function renderToolsHubPreview(def: WedgeDef) {
+    hub.innerHTML = `
+      <div class="tools-hub-preview-icon">
+        <svg viewBox="0 0 24 24" width="19" height="19">${def.icon}</svg>
+      </div>
+      <div class="hub-title" style="font-size:13.5px;">${def.title}</div>
+      <div class="rec-sub" style="font-size:9.8px;max-width:138px;line-height:1.3;color:#cbd5e1;">${def.detail ?? def.sub}</div>
+      ${def.shortcut ? `<span class="tools-hub-shortcut">${def.shortcut}</span>` : ''}
+    `;
+  }
+
   function renderHub() {
     hub.dataset.state = hubState;
 
@@ -2450,7 +2828,12 @@ function pickSupportedMimeType(): string {
 
       hub.innerHTML = `
         <div class="hub-brand">
-          <div class="hub-logo">S</div>
+          <div class="hub-logo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M16.5 7.5C16.5 5.84 14.48 4.5 12 4.5C9.52 4.5 7.5 5.84 7.5 7.5C7.5 9.16 9.2 10.1 12 10.75C14.8 11.4 16.5 12.34 16.5 14.5C16.5 16.43 14.48 18 12 18C9.52 18 7.5 16.43 7.5 14.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="16.8" cy="6.8" r="1.5" fill="#ffffff" fill-opacity="0.85"/>
+            </svg>
+          </div>
           <div class="hub-title">Screenly</div>
         </div>
         <div class="fmt-grid" role="group" aria-label="Export format">
@@ -2514,12 +2897,12 @@ function pickSupportedMimeType(): string {
 
     if (wheelMode === 'tools') {
       hub.innerHTML = `
-        <div class="hub-logo" style="background:linear-gradient(135deg,#38bdf8,#a855f7);color:#fff;">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+        <div class="tools-hub-badge">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         </div>
-        <div class="hub-title">More Tools</div>
-        <div class="rec-sub" style="font-size:9.5px;max-width:130px;">Everyday tools, all in one place.</div>
-        <button type="button" class="hub-chip active" data-action="tools-back">← Back to Main</button>
+        <div class="hub-title" style="font-size:14.5px;">More Tools</div>
+        <div class="rec-sub" style="font-size:10px;max-width:136px;line-height:1.3;">Everyday tools, all in one place.</div>
+        <button type="button" class="tools-hub-btn" data-action="tools-back">← Back to Main</button>
       `;
       hub.querySelector('[data-action="tools-back"]')?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2538,10 +2921,6 @@ function pickSupportedMimeType(): string {
           <svg viewBox="0 0 24 24">${ICONS.upload}</svg>
           <span>Upload Files</span>
         </button>
-        <button type="button" class="conv-btn secondary" data-action="conv-url">
-          <svg viewBox="0 0 24 24">${ICONS.link}</svg>
-          <span>Enter URL</span>
-        </button>
       `;
 
       const fileInput = hub.querySelector('#conv-file-input') as HTMLInputElement;
@@ -2554,16 +2933,6 @@ function pickSupportedMimeType(): string {
       hub.querySelector('[data-action="conv-upload"]')?.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.click();
-      });
-
-      hub.querySelector('[data-action="conv-url"]')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const url = window.prompt('Enter file URL (requires a network request):');
-        if (url && /^https?:\/\//i.test(url.trim())) {
-          openConvertWorkspace('images', undefined, url.trim());
-        } else if (url) {
-          showToast('Please enter a valid http:// or https:// URL.', true);
-        }
       });
       return;
     }
@@ -2619,10 +2988,11 @@ function pickSupportedMimeType(): string {
       <div class="rec-sub">${srcLabels[recPrefs.source]}</div>
       <div class="hub-row">
         <button type="button" class="hub-chip active" data-action="rec-countdown" title="Recording countdown">
-          ⏱ ${recPrefs.countdown}s
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+          <span>${recPrefs.countdown}s</span>
         </button>
-        <button type="button" class="hub-chip" data-action="rec-back" title="Back to screenshots">
-          ← Back
+        <button type="button" class="icon-btn" data-action="rec-settings" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24">${ICONS.settings}</svg>
         </button>
       </div>
       <button type="button" class="rec-start-btn" data-action="rec-start">
@@ -2638,9 +3008,9 @@ function pickSupportedMimeType(): string {
       renderHub();
     });
 
-    hub.querySelector('[data-action="rec-back"]')?.addEventListener('click', (e) => {
+    hub.querySelector('[data-action="rec-settings"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      switchMode('screenshot');
+      closeWheel(() => chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' }));
     });
 
     hub.querySelector('[data-action="rec-start"]')?.addEventListener('click', (e) => {
