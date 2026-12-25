@@ -1,7 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Screenly",
+  "short_name": "Screenly",
   "version": "1.0.0",
+  "homepage_url": "https://github.com/chimataraghuram/SCREENLY",
   "description": "Capture full-page, visible, or selected-area screenshots and save any web image as PNG, JPG, WebP, or PDF.",
   "permissions": [
     "activeTab",
