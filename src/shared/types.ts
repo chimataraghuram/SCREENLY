@@ -50,24 +50,84 @@ export interface FullPageMetrics {
 
 export type PdfPaperSize = 'auto' | 'a4-portrait' | 'a4-landscape' | 'letter-portrait' | 'letter-landscape';
 
+export type ColorFormat = 'hex' | 'rgb' | 'hsl';
+export type WheelSize = 'small' | 'medium' | 'large';
+export type ThemeMode = 'dark' | 'light';
+
 export interface UserPreferences {
+  // Screenshot
+  defaultCaptureMode: CaptureMode;
   defaultFormat: ExportFormat;
-  quickDownload: boolean;
   jpegQuality: number;
-  downloadDir: string;
-  saveAsDialog: boolean;
+  captureDelay: 0 | 3 | 5;
+  rememberFormat: boolean;
+  quickPreview: boolean;
+  autoCopyScreenshot: boolean;
+  quickDownload: boolean;
+  // Convert
+  convertImageFormat: 'png' | 'jpg' | 'webp' | 'bmp' | 'ico' | 'pdf' | 'pptx';
+  convertQuality: number;
   pdfPaperSize: PdfPaperSize;
+  pdfOrientation: 'portrait' | 'landscape';
   pdfAddTimestamp: boolean;
+  batchConvert: boolean;
+  // Color Picker & Editor
+  colorFormat: ColorFormat;
+  autoCopyColor: boolean;
+  saveColorHistory: boolean;
+  annotationColor: string;
+  penThickness: number;
+  blurIntensity: number;
+  quickEdit: boolean;
+  // Downloads & Save
+  downloadDir: string;
+  filenamePattern: string;
+  saveAsDialog: boolean;
+  rememberExportPrefs: boolean;
+  // Wheel & Preferences
+  wheelSize: WheelSize;
+  enableAnimations: boolean;
+  reducedMotion: boolean;
+  rememberPreferences: boolean;
+  theme: ThemeMode;
+  // History
+  historyEnabled: boolean;
+  historyRetention: number;
 }
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
+  defaultCaptureMode: 'visible',
   defaultFormat: 'png',
-  quickDownload: false,
   jpegQuality: 0.92,
-  downloadDir: '',
-  saveAsDialog: false,
+  captureDelay: 0,
+  rememberFormat: true,
+  quickPreview: true,
+  autoCopyScreenshot: false,
+  quickDownload: false,
+  convertImageFormat: 'png',
+  convertQuality: 0.92,
   pdfPaperSize: 'auto',
+  pdfOrientation: 'portrait',
   pdfAddTimestamp: false,
+  batchConvert: true,
+  colorFormat: 'hex',
+  autoCopyColor: true,
+  saveColorHistory: true,
+  annotationColor: '#38bdf8',
+  penThickness: 3,
+  blurIntensity: 14,
+  quickEdit: true,
+  downloadDir: 'Screenly',
+  filenamePattern: 'screenly-{mode}-{date}_{time}',
+  saveAsDialog: false,
+  rememberExportPrefs: true,
+  wheelSize: 'medium',
+  enableAnimations: true,
+  reducedMotion: false,
+  rememberPreferences: true,
+  theme: 'dark',
+  historyEnabled: true,
+  historyRetention: 25,
 };
 
 export interface PreviewPayload {
