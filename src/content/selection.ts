@@ -75,6 +75,19 @@
   let startY = 0;
   let dragging = false;
 
+  function safeSendMessage(message: unknown) {
+    try {
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        const res = chrome.runtime.sendMessage(message);
+        if (res && typeof (res as Promise<unknown>).catch === 'function') {
+          (res as Promise<unknown>).catch(() => {});
+        }
+      }
+    } catch {
+      // Extension context may have been invalidated after reload
+    }
+  }
+
   function cleanup() {
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('mousemove', onMouseMove, true);
@@ -87,7 +100,7 @@
       e.preventDefault();
       e.stopPropagation();
       cleanup();
-      chrome.runtime.sendMessage({ type: 'SELECTION_CANCELLED' });
+      safeSendMessage({ type: 'SELECTION_CANCELLED' });
     }
   }
 
@@ -134,11 +147,11 @@
     cleanup();
 
     if (width < 4 || height < 4) {
-      chrome.runtime.sendMessage({ type: 'SELECTION_CANCELLED' });
+      safeSendMessage({ type: 'SELECTION_CANCELLED' });
       return;
     }
 
-    chrome.runtime.sendMessage({
+    safeSendMessage({
       type: 'SELECTION_COMPLETE',
       rect: {
         x,
