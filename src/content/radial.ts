@@ -319,11 +319,11 @@ function pickSupportedMimeType(): string {
       animation: wedgeIn 0.24s cubic-bezier(0.22, 1.22, 0.36, 1) backwards;
       transition: transform 0.16s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.16s ease;
     }
-    .wedge path.slice {
+  .wedge path.slice {
       pointer-events: all;
-      fill: rgba(255, 255, 255, 0.055);
-      stroke: rgba(255, 255, 255, 0.14);
-      stroke-width: 1.2;
+      fill: rgba(19, 27, 46, 0.72);
+      stroke: rgba(148, 163, 184, 0.22);
+      stroke-width: 1.3;
       transition: fill 0.18s ease, stroke 0.18s ease;
     }
     .wedge:hover,
@@ -416,7 +416,19 @@ function pickSupportedMimeType(): string {
       pointer-events: none;
     }
     .wedge.accent-red g.icon {
-      color: #fda4af;
+      color: #fb7185;
+    }
+    .wedge[data-id="color-picker"] g.icon {
+      color: #a5b4fc;
+    }
+    .wedge[data-id="entire-screen"] g.icon {
+      color: #bae6fd;
+    }
+    .wedge[data-id="more-tools"] path.slice {
+      fill: rgba(18, 38, 42, 0.72);
+    }
+    .wedge[data-id="more-tools"] g.icon {
+      color: #99f6e4;
     }
     .wedge.active g.icon {
       color: #7dd3fc;
@@ -553,15 +565,23 @@ function pickSupportedMimeType(): string {
       gap: 5px;
     }
     .hub-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border-radius: 999px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 9.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hub-chip svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0.9;
     }
     .hub-chip:hover {
       background: rgba(255, 255, 255, 0.14);
@@ -2337,7 +2357,7 @@ function pickSupportedMimeType(): string {
   function renderModeBar() {
     if (wheelMode === 'screenshot') {
       backBtn.classList.add('hidden');
-      modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span>`;
+      modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;margin-left:2px"><path d="m6 9 6 6 6-6"/></svg>`;
     } else if (wheelMode === 'convert') {
       backBtn.classList.remove('hidden');
       modePill.innerHTML = `<span class="mode-icon" style="color:#c084fc"><svg viewBox="0 0 24 24">${ICONS.convert}</svg></span><span>Convert — Universal</span>`;
@@ -2352,23 +2372,6 @@ function pickSupportedMimeType(): string {
 
   function renderWedges() {
     svg.innerHTML = '';
-
-    // Subtle vertical divider separating left and right halves
-    if (wheelMode === 'screenshot') {
-      const topLine = document.createElementNS(svgNS, 'line');
-      topLine.setAttribute('class', 'divider-line');
-      topLine.setAttribute('x1', String(CX));
-      topLine.setAttribute('y1', String(CY - R_OUTER - 4));
-      topLine.setAttribute('x2', String(CX));
-      topLine.setAttribute('y2', String(CY - R_INNER + 4));
-      const botLine = document.createElementNS(svgNS, 'line');
-      botLine.setAttribute('class', 'divider-line');
-      botLine.setAttribute('x1', String(CX));
-      botLine.setAttribute('y1', String(CY + R_INNER - 4));
-      botLine.setAttribute('x2', String(CX));
-      botLine.setAttribute('y2', String(CY + R_OUTER + 4));
-      svg.append(topLine, botLine);
-    }
 
     const defs =
       wheelMode === 'screenshot'
@@ -2389,6 +2392,7 @@ function pickSupportedMimeType(): string {
         'class',
         `wedge${def.accentRed ? ' accent-red' : ''}${def.accentPurple ? ' accent-purple' : ''}${def.active ? ' active' : ''}`
       );
+      g.setAttribute('data-id', def.id);
       g.setAttribute('role', 'button');
       g.setAttribute('tabindex', '0');
       g.setAttribute('aria-label', def.ariaLabel);
@@ -2454,10 +2458,10 @@ function pickSupportedMimeType(): string {
         </div>
         <div class="hub-row">
           <button type="button" class="hub-chip${quickDownload ? ' active' : ''}" data-action="quick" aria-pressed="${quickDownload}">
-            ${quickDownload ? 'Instant' : 'Preview'}
+            <svg viewBox="0 0 24 24">${ICONS.images}</svg><span>${quickDownload ? 'Instant' : 'Preview'}</span>
           </button>
           <button type="button" class="hub-chip${captureDelay > 0 ? ' active' : ''}" data-action="timer" title="Capture timer delay">
-            ⏱ ${captureDelay}s
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg><span>${captureDelay}s</span>
           </button>
         </div>
         <div class="hub-row">
