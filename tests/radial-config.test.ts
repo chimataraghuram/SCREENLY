@@ -5,9 +5,14 @@ import {
 } from '../src/shared/types';
 
 describe('Screenly radial default preferences', () => {
-  it('defaults screenshot export format to PNG', () => {
+  it('defaults screenshot export format to PNG, 0s delay, and Screenly folder', () => {
     expect(DEFAULT_PREFERENCES.defaultFormat).toBe('png');
+    expect(DEFAULT_PREFERENCES.captureDelay).toBe(0);
+    expect(DEFAULT_PREFERENCES.downloadDir).toBe('Screenly');
     expect(DEFAULT_PREFERENCES.quickDownload).toBe(false);
+    expect(DEFAULT_PREFERENCES.historyEnabled).toBe(true);
+    expect(DEFAULT_PREFERENCES.theme).toBe('dark');
+    expect(DEFAULT_PREFERENCES.colorFormat).toBe('hex');
   });
 
   it('defaults recording preferences with tab audio ON and mic/webcam OFF', () => {

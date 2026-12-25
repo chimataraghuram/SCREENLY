@@ -57,13 +57,8 @@ async function ensureOffscreenDocument(): Promise<void> {
 async function getPreferences(): Promise<UserPreferences> {
   const stored = await chrome.storage.local.get(DEFAULT_PREFERENCES);
   return {
-    defaultFormat: stored.defaultFormat ?? DEFAULT_PREFERENCES.defaultFormat,
-    quickDownload: stored.quickDownload ?? DEFAULT_PREFERENCES.quickDownload,
-    jpegQuality: stored.jpegQuality ?? DEFAULT_PREFERENCES.jpegQuality,
-    downloadDir: stored.downloadDir ?? DEFAULT_PREFERENCES.downloadDir,
-    saveAsDialog: stored.saveAsDialog ?? DEFAULT_PREFERENCES.saveAsDialog,
-    pdfPaperSize: stored.pdfPaperSize ?? DEFAULT_PREFERENCES.pdfPaperSize,
-    pdfAddTimestamp: stored.pdfAddTimestamp ?? DEFAULT_PREFERENCES.pdfAddTimestamp,
+    ...DEFAULT_PREFERENCES,
+    ...(stored as Partial<UserPreferences>),
   };
 }
 
@@ -95,10 +90,13 @@ async function downloadDataUrl(dataUrl: string, filename: string): Promise<void>
 
 async function saveToHistory(payload: PreviewPayload): Promise<void> {
   try {
+    const prefs = await getPreferences();
+    if (!prefs.historyEnabled) return;
     const key = 'screenly_history';
     const stored = await chrome.storage.local.get({ [key]: [] });
     const list = Array.isArray(stored[key]) ? (stored[key] as PreviewPayload[]) : [];
-    const updated = [payload, ...list.filter((item) => item.id !== payload.id)].slice(0, 8);
+    const maxItems = Math.max(1, Math.min(50, prefs.historyRetention || 25));
+    const updated = [payload, ...list.filter((item) => item.id !== payload.id)].slice(0, maxItems);
     await chrome.storage.local.set({ [key]: updated });
   } catch {
     // Ignore storage quota errors for very large full-page captures

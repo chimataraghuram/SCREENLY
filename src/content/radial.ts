@@ -2265,10 +2265,31 @@ function pickSupportedMimeType(): string {
   renderAll();
 
   chrome.storage.local
-    .get({ ...DEFAULT_PREFS, screenly_rec_prefs: DEFAULT_REC_PREFS })
+    .get({
+      ...DEFAULT_PREFS,
+      captureDelay: 0,
+      wheelSize: 'medium',
+      enableAnimations: true,
+      reducedMotion: false,
+      screenly_rec_prefs: DEFAULT_REC_PREFS,
+    })
     .then((stored) => {
       currentFormat = (stored.defaultFormat as ExportFormat) ?? 'png';
       quickDownload = Boolean(stored.quickDownload);
+      if (stored.captureDelay === 0 || stored.captureDelay === 3 || stored.captureDelay === 5) {
+        captureDelay = stored.captureDelay;
+      }
+      if (stored.wheelSize === 'small') {
+        wheelWrap.style.width = 'min(400px, 90vw)';
+        wheelWrap.style.height = 'min(400px, 90vw)';
+      } else if (stored.wheelSize === 'large') {
+        wheelWrap.style.width = 'min(520px, 94vw)';
+        wheelWrap.style.height = 'min(520px, 94vw)';
+      }
+      if (stored.enableAnimations === false || stored.reducedMotion === true) {
+        wheelWrap.style.animation = 'none';
+        backdrop.style.animation = 'none';
+      }
       if (stored.screenly_rec_prefs && typeof stored.screenly_rec_prefs === 'object') {
         Object.assign(recPrefs, DEFAULT_REC_PREFS, stored.screenly_rec_prefs);
       }

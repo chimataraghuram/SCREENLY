@@ -1,166 +1,604 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Screenly — Options &amp; About</title>
+    <title>SCREENLY — Settings</title>
     <link rel="stylesheet" href="./settings.css" />
   </head>
   <body>
-    <header class="topbar-wrap">
-      <nav class="topbar-pill" aria-label="Settings navigation">
-        <div class="brand">
-          <div class="logo">S</div>
-          <div>
-            <h1>Screenly Options</h1>
-            <p class="sub">v1.0.0 • Auto-saved</p>
+    <div class="page">
+      <!-- 1. Compact Rounded Header (3-column grid for perfectly centred branding) -->
+      <header class="header">
+        <div class="header-left">
+          <button id="whats-new-btn" class="h-chip" type="button" title="What's new in Screenly">
+            <svg viewBox="0 0 24 24" class="ico-sm"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="version-label">v1.0.0</span>
+          </button>
+          <span id="save-status" class="save-pill" role="status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="save-status-text">Auto-saved</span>
+          </span>
+        </div>
+
+        <div class="header-center">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1>SCREENLY</h1>
+            <p>Capture · Record · Convert</p>
           </div>
         </div>
 
-        <div class="nav-links">
-          <a class="nav-pill active" href="#capture">Capture</a>
-          <a class="nav-pill" href="#pdf-export">PDF Export</a>
-          <a class="nav-pill" href="#downloads">Downloads</a>
-          <a class="nav-pill" href="#demo-feedback">Demo &amp; Feedback</a>
-          <a class="nav-pill" href="#developer">Developer</a>
-        </div>
-
-        <span id="saved-badge" class="saved-badge hidden">Saved ✓</span>
-      </nav>
-    </header>
-
-    <main class="container">
-      <section id="capture" class="card">
-        <div class="card-head">
-          <h2>Capture</h2>
-          <p class="muted">How screenshots and web images are saved.</p>
-        </div>
-
-        <div class="row">
-          <div>
-            <strong>Image format</strong>
-            <p class="muted">PNG is lossless; JPG and WebP use compression for smaller files.</p>
+        <div class="header-right">
+          <div class="bell-wrap">
+            <button id="bell-btn" class="icon-circle" type="button" aria-label="Notifications" aria-expanded="false">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="bell-dot" class="bell-dot"></span>
+            </button>
+            <div id="notif-popover" class="popover hidden" role="region" aria-label="Notifications">
+              <div class="popover-head">
+                <strong>Updates &amp; Tips</strong>
+                <button id="notif-close" class="text-btn" type="button">Close</button>
+              </div>
+              <ul class="notif-list">
+                <li><strong>Universal Converter</strong> — Images, PDF tools, Spreadsheets &amp; text documents now convert 100% locally.</li>
+                <li><strong>In-Place Screen Record</strong> — Click Screen Record on the radial wheel to switch without opening a popup.</li>
+                <li><strong>Privacy Guarantee</strong> — Zero tracking, zero accounts, zero silent uploads.</li>
+              </ul>
+            </div>
           </div>
-          <div class="pills" id="fmt-pills">
-            <button class="pill" data-fmt="png" type="button">PNG</button>
-            <button class="pill" data-fmt="jpg" type="button">JPG</button>
-            <button class="pill" data-fmt="webp" type="button">WebP</button>
-            <button class="pill" data-fmt="pdf" type="button">PDF</button>
+
+          <div class="theme-switch" role="group" aria-label="Color theme">
+            <button id="theme-light" class="t-btn" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <span>Light</span>
+            </button>
+            <button id="theme-dark" class="t-btn active" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span>Dark</span>
+            </button>
           </div>
         </div>
+      </header>
 
-        <div class="row">
-          <div>
-            <strong>JPG / WebP Quality</strong>
-            <p class="muted">Higher quality preserves sharper text and gradients.</p>
+      <!-- 2. Collapsible Status Banner -->
+      <section class="status-banner">
+        <button id="status-toggle" class="status-head" type="button" aria-expanded="false" aria-controls="status-body">
+          <div class="status-left">
+            <span class="check-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span>You're all set! Screenly is ready to capture, record and convert.</span>
           </div>
-          <div class="pills" id="qual-pills">
-            <button class="pill" data-q="0.8" type="button">80%</button>
-            <button class="pill" data-q="0.92" type="button">92%</button>
-            <button class="pill" data-q="1" type="button">100%</button>
+          <span class="chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+        <div id="status-body" class="status-body hidden">
+          <div class="status-grid">
+            <div class="status-item">
+              <strong>Extension Runtime</strong>
+              <span id="stat-runtime">Manifest V3 Active</span>
+            </div>
+            <div class="status-item">
+              <strong>Local Processing</strong>
+              <span>100% On-Device · No Uploads</span>
+            </div>
+            <div class="status-item">
+              <strong>History Storage</strong>
+              <span id="stat-storage">Checking…</span>
+            </div>
+            <div class="status-item">
+              <strong>Privacy Status</strong>
+              <span>No Ads · No Trackers · No Account</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="pdf-export" class="card">
-        <div class="card-head">
-          <h2>PDF Export</h2>
-          <p class="muted">Applies when you download a screenshot or image as a PDF.</p>
-        </div>
-
-        <div class="row">
-          <div>
-            <strong>Paper size</strong>
-            <p class="muted">Specify the page size when exporting to PDF.</p>
+      <!-- 3. Two-Column Settings Grid -->
+      <main class="settings-grid">
+        <!-- Row 1 Left: Screenshot Settings -->
+        <section class="card" aria-labelledby="h-screenshot">
+          <div class="card-head">
+            <div class="card-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+            </div>
+            <div>
+              <h2 id="h-screenshot">Screenshot Settings</h2>
+              <p>Configure how screenshots are captured and saved.</p>
+            </div>
           </div>
-          <select id="pdf-paper" class="select-pill">
-            <option value="auto">Auto (Fit Image)</option>
-            <option value="a4-portrait">A4 Portrait</option>
-            <option value="a4-landscape">A4 Landscape</option>
-            <option value="letter-portrait">US Letter Portrait</option>
-            <option value="letter-landscape">US Letter Landscape</option>
-          </select>
-        </div>
 
-        <div class="row">
-          <div>
-            <strong>Add date &amp; time</strong>
-            <p class="muted">Include capture timestamp in exported PDF metadata.</p>
+          <div class="field-group">
+            <label for="default-capture-mode">Default capture mode</label>
+            <select id="default-capture-mode" class="control">
+              <option value="selected">Capture Area</option>
+              <option value="visible">Visible Page</option>
+              <option value="fullpage">Full Page</option>
+              <option value="entire-screen">Entire Screen</option>
+            </select>
           </div>
-          <input id="pdf-timestamp" type="checkbox" />
+
+          <div class="split-2">
+            <div class="field-group">
+              <label>Output format</label>
+              <div class="seg-group" id="fmt-pills" role="group" aria-label="Default screenshot format">
+                <button class="seg" data-fmt="png" type="button">PNG</button>
+                <button class="seg" data-fmt="jpg" type="button">JPG</button>
+                <button class="seg" data-fmt="webp" type="button">WebP</button>
+                <button class="seg" data-fmt="pdf" type="button">PDF</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="capture-delay">Capture delay</label>
+              <select id="capture-delay" class="control">
+                <option value="0">0 seconds</option>
+                <option value="3">3 seconds</option>
+                <option value="5">5 seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="shot-quality">Image quality <span id="shot-quality-val" class="val-tag">92%</span></label>
+            <input id="shot-quality" type="range" min="0.5" max="1" step="0.02" value="0.92" />
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-row">
+              <span>Remember last format</span>
+              <input id="remember-format" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Open quick preview</span>
+              <input id="quick-preview" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Auto-copy to clipboard</span>
+              <input id="auto-copy-shot" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Cursor (Entire Screen)</span>
+              <span class="hint-chip">Browser</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Row 1 Right: Screen Record -->
+        <section class="card" aria-labelledby="h-record">
+          <div class="card-head">
+            <div class="card-icon red" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/></svg>
+            </div>
+            <div>
+              <h2 id="h-record">Screen Record</h2>
+              <p>Configure local recording and audio preferences.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="rec-source">Recording source</label>
+              <select id="rec-source" class="control">
+                <option value="tab">Current Tab</option>
+                <option value="screen">Entire Screen</option>
+                <option value="window">Application Window</option>
+                <option value="area">Selected Area</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="rec-resolution">Resolution target</label>
+              <select id="rec-resolution" class="control">
+                <option value="720p">720p (HD)</option>
+                <option value="1080p">1080p (FHD)</option>
+                <option value="1440p">1440p (QHD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="rec-countdown">Countdown</label>
+              <select id="rec-countdown" class="control">
+                <option value="0">0 seconds</option>
+                <option value="3">3 seconds</option>
+                <option value="5">5 seconds</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Output / Frame rate</label>
+              <div class="static-control">WebM · 30 FPS</div>
+            </div>
+          </div>
+
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <span>Tab / System audio</span>
+              <input id="rec-audio" type="checkbox" class="switch red-sw" />
+            </label>
+            <label class="toggle-row">
+              <span>Microphone</span>
+              <input id="rec-mic" type="checkbox" class="switch red-sw" />
+            </label>
+            <label class="toggle-row">
+              <span>Webcam overlay (PiP)</span>
+              <input id="rec-webcam" type="checkbox" class="switch red-sw" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Row 2 Left: Convert -->
+        <section class="card" aria-labelledby="h-convert">
+          <div class="card-head">
+            <div class="card-icon purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+            </div>
+            <div>
+              <h2 id="h-convert">Convert</h2>
+              <p>Default preferences for local file conversions.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="conv-img-fmt">Default image output</label>
+              <select id="conv-img-fmt" class="control">
+                <option value="png">PNG</option>
+                <option value="jpg">JPG</option>
+                <option value="webp">WebP</option>
+                <option value="bmp">BMP</option>
+                <option value="ico">ICO</option>
+                <option value="pdf">PDF</option>
+                <option value="pptx">PPTX</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="conv-quality">Conversion quality</label>
+              <select id="conv-quality" class="control">
+                <option value="0.8">Balanced (80%)</option>
+                <option value="0.92">High (92%)</option>
+                <option value="1">Maximum (100%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="pdf-paper">PDF paper size</label>
+              <select id="pdf-paper" class="control">
+                <option value="auto">Auto (Fit Image)</option>
+                <option value="a4-portrait">A4 Portrait</option>
+                <option value="a4-landscape">A4 Landscape</option>
+                <option value="letter-portrait">US Letter Portrait</option>
+                <option value="letter-landscape">US Letter Landscape</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="pdf-orient">PDF orientation</label>
+              <select id="pdf-orient" class="control">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>Batch conversion (multiple files)</span>
+            <input id="batch-convert" type="checkbox" class="switch purple-sw" />
+          </label>
+
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>All supported conversions run locally inside your browser. Zero server uploads.</span>
+          </div>
+        </section>
+
+        <!-- Row 2 Right: Color Picker & Editor -->
+        <section class="card" aria-labelledby="h-editor">
+          <div class="card-head">
+            <div class="card-icon cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m15 5 4 4-9.5 9.5a2 2 0 0 1-1 .55L5 20l.95-3.5a2 2 0 0 1 .55-1Z"/><path d="m13 7 4 4"/></svg>
+            </div>
+            <div>
+              <h2 id="h-editor">Color Picker &amp; Editor</h2>
+              <p>Configure color picking and annotation defaults.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="color-format">Color format</label>
+              <select id="color-format" class="control">
+                <option value="hex">HEX (#38BDF8)</option>
+                <option value="rgb">RGB</option>
+                <option value="hsl">HSL</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="pen-thickness">Pen thickness</label>
+              <select id="pen-thickness" class="control">
+                <option value="2">2 px</option>
+                <option value="3">3 px</option>
+                <option value="4">4 px</option>
+                <option value="6">6 px</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="field-group">
+              <label for="annotation-color">Default annotation color</label>
+              <div class="color-input-wrap">
+                <input id="annotation-color" type="color" value="#38bdf8" />
+                <span id="annotation-color-hex">#38BDF8</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="blur-intensity">Blur intensity <span id="blur-val" class="val-tag">14px</span></label>
+              <input id="blur-intensity" type="range" min="6" max="28" step="2" value="14" />
+            </div>
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-row">
+              <span>Auto-copy color</span>
+              <input id="auto-copy-color" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Save color history</span>
+              <input id="save-color-history" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Quick Edit enabled</span>
+              <input id="quick-edit" type="checkbox" class="switch" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Row 3 Left: Downloads & Save -->
+        <section class="card" aria-labelledby="h-downloads">
+          <div class="card-head">
+            <div class="card-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <div>
+              <h2 id="h-downloads">Downloads &amp; Save</h2>
+              <p>Manage download subfolder and filename pattern.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="download-dir">Default subfolder (inside Downloads/)</label>
+            <input id="download-dir" class="control" type="text" placeholder="Screenly" />
+          </div>
+
+          <div class="field-group">
+            <label for="filename-pattern">File naming pattern</label>
+            <select id="filename-pattern" class="control">
+              <option value="screenly-{mode}-{date}_{time}">screenly-{mode}-{date}_{time}</option>
+              <option value="Screenly_{date}_{time}">Screenly_{date}_{time}</option>
+              <option value="{date}-{mode}">{date}-{mode}</option>
+            </select>
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-row">
+              <span>Show Save As dialog</span>
+              <input id="save-as-toggle" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Auto-download (skip preview)</span>
+              <input id="quick-toggle" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Remember export prefs</span>
+              <input id="remember-export" type="checkbox" class="switch" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Row 3 Right: Circular Wheel & Preferences -->
+        <section class="card" aria-labelledby="h-wheel">
+          <div class="card-head">
+            <div class="card-icon purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>
+            </div>
+            <div>
+              <h2 id="h-wheel">Circular Wheel &amp; Preferences</h2>
+              <p>Behavior, shortcuts and accessibility options.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="wheel-size">Circular wheel size</label>
+            <select id="wheel-size" class="control">
+              <option value="small">Small (400px)</option>
+              <option value="medium">Medium (464px)</option>
+              <option value="large">Large (520px)</option>
+            </select>
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-row">
+              <span>Enable animations</span>
+              <input id="enable-animations" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Reduced motion</span>
+              <input id="reduced-motion" type="checkbox" class="switch" />
+            </label>
+            <label class="toggle-row">
+              <span>Remember last prefs</span>
+              <input id="remember-prefs" type="checkbox" class="switch" />
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button id="shortcuts-btn" class="btn secondary" type="button">
+              <svg viewBox="0 0 24 24" class="ico-sm"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8M6 16h12"/></svg>
+              <span>Keyboard Shortcuts</span>
+            </button>
+            <button id="reset-btn" class="btn danger" type="button">Reset to Defaults</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- 4. Full-Width Collapsible Capture History -->
+      <section class="accordion" aria-labelledby="h-history">
+        <div class="acc-head" id="history-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="history-body">
+          <div class="acc-left">
+            <div class="card-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+              <h2 id="h-history">Capture History</h2>
+              <p>View and manage your locally stored screenshots and captures.</p>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span id="history-count-badge" class="count-pill">0 items</span>
+            <button id="history-view-all" class="pill-btn blue" type="button">View all →</button>
+            <span class="chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
+        </div>
+        <div id="history-body" class="acc-body hidden">
+          <div class="history-toolbar">
+            <label class="toggle-inline">
+              <input id="history-enabled" type="checkbox" class="switch" />
+              <span>Save history locally</span>
+            </label>
+            <div class="history-meta-right">
+              <label for="history-retention">Keep last</label>
+              <select id="history-retention" class="control-sm">
+                <option value="10">10 items</option>
+                <option value="25">25 items</option>
+                <option value="50">50 items</option>
+              </select>
+              <span id="history-storage-info" class="val-tag">0 KB</span>
+              <button id="clear-history-btn" class="btn danger sm" type="button">Clear History</button>
+            </div>
+          </div>
+          <div id="history-grid" class="history-grid"></div>
         </div>
       </section>
 
-      <section id="downloads" class="card">
-        <div class="card-head">
-          <h2>Downloads</h2>
-          <p class="muted">Where files are saved and what happens after a capture.</p>
-        </div>
-
-        <div class="row">
-          <div>
-            <strong>Directory</strong>
-            <p class="muted">Subfolder inside your Downloads folder (e.g., <code>Screenly</code>). Leave blank for default.</p>
+      <!-- 5. Full-Width Collapsible More from TechBoy -->
+      <section class="accordion" aria-labelledby="h-techboy">
+        <div class="acc-head" id="techboy-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="techboy-body">
+          <div class="acc-left">
+            <div class="card-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div>
+              <h2 id="h-techboy">More from TechBoy</h2>
+              <p>Discover more tools and extensions from TechBoy.</p>
+            </div>
           </div>
-          <input id="download-dir" class="text-pill" type="text" placeholder="Screenly" />
-        </div>
-
-        <div class="row">
-          <div>
-            <strong>Show "Save as" dialog</strong>
-            <p class="muted">Ask where to save each file before downloading.</p>
+          <div class="acc-right">
+            <a class="pill-btn blue" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer" id="explore-all-link">Explore all →</a>
+            <span class="chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
           </div>
-          <input id="save-as-toggle" type="checkbox" />
         </div>
-
-        <div class="row">
-          <div>
-            <strong>Auto-download files (skip preview)</strong>
-            <p class="muted">Download immediately instead of opening the Preview &amp; Export studio.</p>
+        <div id="techboy-body" class="acc-body hidden">
+          <div class="products-grid">
+            <a class="product-card" href="https://github.com/chimataraghuram/SCREENLY" target="_blank" rel="noreferrer">
+              <div class="card-icon blue">
+                <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+              </div>
+              <div>
+                <strong>Screenly</strong>
+                <p>Free, local-first screenshot, screen record &amp; file converter extension.</p>
+              </div>
+            </a>
+            <a class="product-card" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer">
+              <div class="card-icon cyan">
+                <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <div>
+                <strong>More Projects on GitHub</strong>
+                <p>Browse Aqua and other open-source extensions &amp; tools by Chimata Raghuram.</p>
+              </div>
+            </a>
           </div>
-          <input id="quick-toggle" type="checkbox" />
         </div>
       </section>
 
-      <section id="demo-feedback" class="card">
-        <div class="card-head">
-          <h2>Demo, Shortcuts &amp; Feedback</h2>
-          <p class="muted">Quick guide and direct links to request features or report bugs.</p>
+      <!-- 6. Aqua-Inspired 5-Section Glass Footer -->
+      <footer class="footer-card">
+        <div class="f-sec f-brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+          </div>
+          <strong>SCREENLY</strong>
         </div>
 
-        <ul class="demo-list">
-          <li><b>Radial Wheel:</b> Click the Screenly icon or press <code>Alt+Shift+S</code> on any webpage.</li>
-          <li><b>Full Page:</b> Press <code>Alt+Shift+F</code> — auto-scrolls with top progress bar (<code>Esc</code> to cancel).</li>
-          <li><b>Selected Area:</b> Press <code>Alt+Shift+A</code> — drag to crop any region.</li>
-          <li><b>Right-Click Image:</b> Right-click any web image → <b>Screenly — Save Image As</b>.</li>
+        <div class="f-sec f-dev">
+          <p>⭐ 👨‍💻 Built by an 🇮🇳 Indian student developer.</p>
+          <p class="f-sub">— A student never wants your data 🔒.</p>
+        </div>
+
+        <div class="f-sec f-support">
+          <span class="f-label">⭐ Support Screenly</span>
+          <div class="f-btns">
+            <button id="cws-btn" class="f-pill" type="button" title="Chrome Web Store listing coming soon">Chrome Web Store</button>
+            <a class="f-pill" href="https://github.com/chimataraghuram/SCREENLY" target="_blank" rel="noreferrer">GitHub</a>
+            <button id="share-btn" class="f-pill" type="button">Share</button>
+          </div>
+        </div>
+
+        <div class="f-sec f-contrib">
+          <span class="f-label">Everyone is welcome to contribute!</span>
+          <a class="f-pill accent" href="https://github.com/chimataraghuram/SCREENLY/pulls" target="_blank" rel="noreferrer">Contribute</a>
+        </div>
+
+        <div class="f-sec f-contact">
+          <span class="f-label">Contact Me</span>
+          <div class="f-icons">
+            <a href="mailto:chimataraghuram@gmail.com" aria-label="Email" title="Email">
+              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+            </a>
+            <a href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer" aria-label="Portfolio" title="Portfolio">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </a>
+            <a href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/chimataraghuram/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://github.com/chimataraghuram/SCREENLY/issues/new" target="_blank" rel="noreferrer" aria-label="Feedback" title="Feedback">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      <p class="signature">COOKED BY RAGHU ♥️</p>
+    </div>
+
+    <!-- What's New Modal -->
+    <div id="whats-new-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wn-title">
+      <div class="modal-card">
+        <div class="popover-head">
+          <h3 id="wn-title">What's New in Screenly v1.0.0</h3>
+          <button id="wn-close" class="text-btn" type="button">Close</button>
+        </div>
+        <ul class="notif-list">
+          <li><strong>Redesigned Radial Wheel:</strong> 8-segment Screenshot wheel + in-place Screen Record wheel + 6-segment Universal Convert wheel.</li>
+          <li><strong>Local Universal Converter:</strong> Images (PNG/JPG/WebP/BMP/ICO/PDF/PPTX), TXT/MD/HTML documents, PDF merge/split/rotate/optimize, and Spreadsheets via SheetJS.</li>
+          <li><strong>Unified Settings Page:</strong> Single-page dark glass dashboard with auto-save, live Capture History, and TechBoy links.</li>
         </ul>
+      </div>
+    </div>
 
-        <div class="btn-row">
-          <a class="btn primary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeature%20Request%5D%20" target="_blank" rel="noreferrer">✨ Request a Feature</a>
-          <a class="btn secondary" href="https://github.com/chimataraghuram/SCREENLY/issues/new?title=%5BFeedback%5D%20" target="_blank" rel="noreferrer">💬 Send Feedback</a>
-        </div>
-      </section>
-
-      <section id="developer" class="card">
-        <div class="card-head">
-          <h2>Developer</h2>
-          <p class="muted">Built with ❤️ for speed, privacy, and zero tracking.</p>
-        </div>
-
-        <div class="dev-info">
-          <strong>CHIMATA RAGHURAM (TECHBOY)</strong>
-          <p class="muted">Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast</p>
-        </div>
-
-        <div class="btn-row">
-          <a class="btn secondary" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer">GitHub</a>
-          <a class="btn secondary" href="https://www.linkedin.com/in/chimataraghuram/" target="_blank" rel="noreferrer">LinkedIn</a>
-          <a class="btn secondary" href="mailto:chimataraghuram@gmail.com">Email</a>
-          <a class="btn secondary" href="https://github.com/sponsors/chimataraghuram" target="_blank" rel="noreferrer">💖 Sponsor</a>
-        </div>
-      </section>
-    </main>
-
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="./settings.ts"></script>
   </body>
 </html>
