@@ -153,6 +153,33 @@ code {
   transform: translateY(-1px);
 }
 
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.step {
+  opacity: 0;
+  animation: stepIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.step:nth-child(1) { animation-delay: 0.08s; }
+.step:nth-child(2) { animation-delay: 0.16s; }
+.step:nth-child(3) { animation-delay: 0.24s; }
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .step { opacity: 1; }
+}
+
 .btn.primary {
   background: #0284c7;
   border-color: #38bdf8;

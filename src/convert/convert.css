@@ -119,6 +119,34 @@ h1 { font-size: 15px; font-weight: 800; }
   display: grid;
   grid-template-columns: 1.25fr 0.95fr;
   gap: 18px;
+  animation: convSettle 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes convSettle {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes resultIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.dropzone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.result-item,
+.file-item {
+  animation: resultIn 0.2s ease-out backwards;
 }
 
 @media (max-width: 900px) {
