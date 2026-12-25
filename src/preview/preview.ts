@@ -528,27 +528,33 @@ async function loadPayload(payload: PreviewPayload) {
   await redrawOverlayCanvas();
 }
 
+async function openHistoryDrawer() {
+  historyDrawer.classList.remove('hidden');
+  const stored = await chrome.storage.local.get({ screenly_history: [] });
+  const list = (stored.screenly_history as PreviewPayload[]) || [];
+  historyList.innerHTML = '';
+  if (list.length === 0) {
+    historyList.textContent = 'No recent captures yet.';
+    return;
+  }
+  for (const item of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'history-item';
+    btn.innerHTML = `<img src="${item.dataUrl}" alt="" /><span>${item.sourceTitle || item.mode}</span>`;
+    btn.addEventListener('click', () => {
+      loadPayload(item);
+      historyDrawer.classList.add('hidden');
+    });
+    historyList.appendChild(btn);
+  }
+}
+
 historyBtn.addEventListener('click', async () => {
-  historyDrawer.classList.toggle('hidden');
-  if (!historyDrawer.classList.contains('hidden')) {
-    const stored = await chrome.storage.local.get({ screenly_history: [] });
-    const list = (stored.screenly_history as PreviewPayload[]) || [];
-    historyList.innerHTML = '';
-    if (list.length === 0) {
-      historyList.textContent = 'No recent captures yet.';
-      return;
-    }
-    for (const item of list) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'history-item';
-      btn.innerHTML = `<img src="${item.dataUrl}" alt="" /><span>${item.sourceTitle || item.mode}</span>`;
-      btn.addEventListener('click', () => {
-        loadPayload(item);
-        historyDrawer.classList.add('hidden');
-      });
-      historyList.appendChild(btn);
-    }
+  if (historyDrawer.classList.contains('hidden')) {
+    await openHistoryDrawer();
+  } else {
+    historyDrawer.classList.add('hidden');
   }
 });
 
@@ -560,8 +566,17 @@ settingsBtn.addEventListener('click', () => {
 async function init() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
+  const showHistory = params.get('history') === '1';
+
+  for (const btn of exportButtons) {
+    const fmt = btn.dataset.export as ExportFormat;
+    btn.addEventListener('click', () => exportAs(fmt));
+  }
+  copyBtn.addEventListener('click', copyToClipboard);
+
   if (!id) {
-    metaEl.textContent = 'Missing capture ID.';
+    metaEl.textContent = showHistory ? 'Capture History' : 'No capture selected.';
+    if (showHistory) await openHistoryDrawer();
     return;
   }
 
@@ -571,6 +586,7 @@ async function init() {
 
   if (!payload) {
     metaEl.textContent = 'Capture expired or not found.';
+    if (showHistory) await openHistoryDrawer();
     return;
   }
 
@@ -583,10 +599,9 @@ async function init() {
     } else if (fmt === 'pdf') {
       btn.classList.remove('primary');
     }
-    btn.addEventListener('click', () => exportAs(fmt));
   }
 
-  copyBtn.addEventListener('click', copyToClipboard);
+  if (showHistory) await openHistoryDrawer();
 }
 
 init();
