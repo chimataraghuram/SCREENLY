@@ -1,218 +1,116 @@
 <div align="center">
 
-<img src="public/icons/icon128.png" alt="Screenly Logo" width="96" height="96" />
+<img src="public/icons/icon128.png" alt="Screenly Logo" width="112" />
 
 # Screenly
 
-**Capture & Convert Anything on the Web**
+### Capture. Edit. Convert. Keep it local.
 
-A lightweight, privacy-friendly Manifest V3 browser extension for capturing **Visible Page**, **Full Page**, and **Selected Area** screenshots—plus right-clicking **any image on any website** to save or convert it into **PNG**, **JPG**, **WebP**, or **PDF**.
+Screenly is a privacy-first Manifest V3 browser extension for capturing visible pages, full pages and selected areas, then editing and exporting them locally.
 
-**Live Link:** *Coming soon (Chrome Web Store)*
+Free · Ad-free · Tracker-free · No account required
+
+<p>
+  <a href="https://github.com/chimataraghuram/SCREENLY/releases"><img src="https://img.shields.io/badge/Chrome_Web_Store-Coming_Soon-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Screenly Chrome Web Store release" /></a>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-059669?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Screenly Privacy Policy" /></a>
+  <a href="https://github.com/chimataraghuram/SCREENLY/actions/workflows/ci.yml"><img src="https://github.com/chimataraghuram/SCREENLY/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+</p>
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-38bdf8?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6.0-646cff?style=flat-square&logo=vite&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-Tested-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646cff?style=flat-square&logo=vite&logoColor=white)
 
 </div>
 
----
+> **Release status:** Screenly is the second extension in the TechBoy release line after [Aqua](https://github.com/chimataraghuram/Aqua). The product is being prepared for its first Chrome Web Store submission. The current name and logo are provisional and can be replaced later.
+
+## What is Screenly?
+
+Screenly gives you a fast capture wheel and a local editing workspace. Capture a page, crop or annotate it, blur sensitive regions, choose an export format, and save the result. You can also right-click any web image to convert it or copy it to the clipboard.
 
 ## Features
 
-- **Frosted-Glass Radial Wheel** — Click the extension icon (or press `Alt+Shift+S`) to open a centered, animated frosted-glass wheel with `0s / 3s / 5s` timer support.
-- **Visible Page Capture (`Alt+Shift+V`)** — Instantly capture the current browser viewport with one click.
-- **Full Page Capture (`Alt+Shift+F`)** — Automatically scrolls and stitches the entire page into a single high-resolution image with a live top progress bar (hidden from screenshots) and `Esc` to cancel.
-- **Selected Area Capture (`Alt+Shift+A`)** — Interactive drag-to-select overlay with live pixel dimensions (`W × H`) and `Esc` to cancel.
-- **Right-Click Web Image Menu** — Right-click any image on any website and choose **Screenly — Save Image As** (**PNG**, **JPG**, **WebP**, **PDF**, or **Copy Image to Clipboard**).
-- **Preview & Export Studio** — Floating pill toolbar with **Post-Capture Crop**, **Annotate** (Arrows, Boxes, Inline Text, Clipped Blur, Color Swatches, Undo), **Mockup Frames** (Ocean, Midnight, Sunset), **Zoom Controls**, **Capture History**, **Save As ▾** (with quality selector), and **Settings**.
-- **Onboarding & Uninstall Feedback** — Includes a Welcome page on install and a feedback page on uninstall.
+| Area | Included |
+| --- | --- |
+| **Capture** | Visible page, full page stitching and selected-area capture with keyboard shortcuts |
+| **Editing** | Crop, pen, highlighter, text, arrows, shapes, blur, pixelate, redaction, resize and adjustments |
+| **Export** | PNG, JPG, WebP and PDF, with quality controls and optional quick download |
+| **Web images** | Right-click image conversion or copy to clipboard |
+| **Utilities** | Local color picker, universal image conversion, file drops and URL-based image conversion |
+| **Preferences** | Theme, motion, filename, download folder, history retention and keyboard shortcuts |
+| **Privacy** | No account, telemetry, ads, analytics or Screenly server |
 
----
+## Privacy & security
 
-## Why Screenly?
+Screenly processes captures and conversions in the browser. Optional history and preferences stay in Chrome extension storage. An image URL is requested only when you explicitly choose a URL-based or right-click conversion; the request goes directly from your browser to that website. Screenly does not upload captures to the maintainer.
 
-Most screenshot extensions either force account sign-ups, inject ads, upload your captures to cloud servers, or lack quick right-click image conversion. **Screenly** is built to be fast, clean, and completely local—giving you full-page stitching, region cropping, and multi-format image/PDF export in one lightweight Manifest V3 extension.
-
----
-
-## Privacy & Security
-
-- **100% Local Processing:** All screenshot stitching, cropping, format conversion, and PDF generation run locally inside your browser's offscreen canvas.
-- **Zero Tracking or Telemetry:** No analytics, no ads, no external API calls, and no data leaves your device.
-- **Minimal Permissions:** Uses only the standard Manifest V3 permissions required for capturing tabs (`activeTab`, `scripting`), right-click menus (`contextMenus`), saving files (`downloads`), canvas processing (`offscreen`), and saving your preferences (`storage`).
-
----
-
-## Supported Operating Systems
-
-| OS | Status | Notes |
-| :--- | :---: | :--- |
-| Windows 10 / 11 | ✅ | Tested on Chrome & Edge |
-| macOS | ✅ | Chromium-based browsers |
-| Linux | ✅ | Chromium-based browsers |
-| ChromeOS | ✅ | Manifest V3 compatible |
-
----
-
-## Supported Browsers
-
-| Browser | Status | Notes |
-| :--- | :---: | :--- |
-| Google Chrome | ✅ | Manifest V3 |
-| Microsoft Edge | ✅ | Manifest V3 |
-| Brave | ✅ | Manifest V3 |
-| Arc | ✅ | Manifest V3 |
-| Opera / Vivaldi | ✅ | Chromium MV3 |
-
----
-
-## Export Formats
-
-| Format | Screenshots | Right-Click Web Images | Notes |
-| :--- | :---: | :---: | :--- |
-| **PNG** | ✅ | ✅ | Lossless, preserves transparency |
-| **JPG** | ✅ | ✅ | Compressed, white background fill |
-| **WebP** | ✅ | ✅ | Modern compact web format |
-| **PDF** | ✅ | ✅ | Auto-oriented & sized via `jsPDF` |
-| **Clipboard** | ✅ | ✅ | Copies as PNG image |
-
----
+Read the full [Privacy Policy](PRIVACY.md), [permission reference](docs/permissions-reference.md), and [Chrome release audit](docs/chrome-release-audit.md).
 
 ## Installation
 
-### Build from Source
+### Build from source
 
 ```bash
 git clone https://github.com/chimataraghuram/SCREENLY.git
 cd SCREENLY
-npm install
-npm run test
+npm ci
+npm test
 npm run build
 ```
 
-### Load in Chrome / Edge / Brave
+### Load in Chrome, Edge or another Chromium browser
 
-1. Open `chrome://extensions` (or `edge://extensions`).
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select the `dist/` folder generated by `npm run build`.
+1. Open `chrome://extensions` (or the equivalent extensions page).
+2. Enable **Developer mode**.
+3. Select **Load unpacked** and choose the generated `dist/` folder.
 
----
+See the complete [installation guide](docs/installation.md).
 
-## Project Structure
+## Store publishing materials
+
+The repository includes the store-ready [listing copy and data-use draft](docs/chrome-store-listing.md), [permission explanations](docs/permissions-reference.md), [reviewer walkthrough](docs/chrome-release-audit.md), and legal/support documents. The final ZIP is intentionally not committed. The exact built `dist/` folder must be reviewed and zipped by the publisher immediately before upload.
+
+## Project structure
 
 ```text
 SCREENLY/
-├── docs/
-│   └── uninstall.html      # Uninstall feedback page (GitHub Pages)
-├── public/
-│   ├── icons/              # Extension icons (16, 32, 48, 128)
-│   └── manifest.json       # Manifest V3 configuration & shortcuts
-├── src/
-│   ├── background/         # Service worker, commands & context menu
-│   ├── content/            # Radial wheel, selection & full-page scroller
-│   ├── offscreen/          # Offscreen canvas & clipboard processor
-│   ├── popup/              # Fallback popup UI
-│   ├── preview/            # Preview, crop, annotate & export studio
-│   ├── settings/           # Settings, demo, feedback & developer page
-│   ├── welcome/            # Install onboarding page
-│   ├── shared/             # Shared TypeScript types & defaults
-│   └── utils/              # Image conversion, cropping, stitching & PDF
-├── tests/                  # Vitest unit tests
-├── tsconfig.json
-└── vite.config.ts
+├── docs/              # Installation, privacy, support and store release docs
+├── public/            # Manifest and extension icons
+├── src/background/    # Service worker, capture orchestration and context menu
+├── src/content/       # Radial wheel, selected-area and full-page capture
+├── src/convert/       # Local universal converter
+├── src/offscreen/     # Canvas, blob, clipboard and PDF processing
+├── src/preview/       # Crop, annotate, redact and export workspace
+├── src/settings/      # Preferences and local history controls
+├── src/tools/         # Local tool hub
+├── tests/             # Vitest unit tests
+└── .github/           # CI and issue templates
 ```
 
----
+## Documentation & support
 
-## Documentation & Support
+- [Privacy Policy](PRIVACY.md)
+- [Chrome Web Store listing](docs/chrome-store-listing.md)
+- [Release audit](docs/chrome-release-audit.md)
+- [Installation](docs/installation.md)
+- [Support](docs/support.md)
+- [Open an issue](https://github.com/chimataraghuram/SCREENLY/issues)
 
-- **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/chimataraghuram/SCREENLY/issues)
-- **Source Code:** [github.com/chimataraghuram/SCREENLY](https://github.com/chimataraghuram/SCREENLY)
+## License
 
----
-
-## Contributing
-
-Contributions, issues, and feature requests are welcome!
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/my-feature`).
-3. Commit your changes and open a Pull Request.
-
----
-
-## License & Legal
-
-This project is open-source and available under the **MIT License**.
-
----
-
-## Future Roadmap
-
-- [ ] **Chrome Web Store** official release
-- [x] Annotation tools in Preview (arrows, boxes, inline text, clipped blur)
-- [x] Keyboard shortcuts (`Alt+Shift+S`, `Alt+Shift+V`, `Alt+Shift+F`, `Alt+Shift+A`)
-- [x] Configurable JPEG/WebP quality selector
-- [ ] Firefox Manifest V3 support
-
----
+Screenly is available under the [MIT License](LICENSE).
 
 ## Developer
 
 <div align="center">
 
-<img src="https://github.com/chimataraghuram.png" alt="Chimata Raghuram" width="110" height="110" style="border-radius: 12px;" />
+<img src="https://github.com/chimataraghuram.png" alt="Chimata Raghuram" width="96" />
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
-*Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
-*Secure extension — a student never wants your data.*
+*Indian Student Developer · Full-Stack Developer & AI Enthusiast*
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://www.linkedin.com/in/chimataraghuram/">
-        <img src="https://img.shields.io/badge/LINKEDIN-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
-      </a>
-      <br/><br/>
-      <strong>💼 Professional Network</strong><br/>
-      <sub>Let's connect, share insights &amp; discuss career opportunities</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://github.com/chimataraghuram">
-        <img src="https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-      </a>
-      <br/><br/>
-      <strong>🐙 Open Source</strong><br/>
-      <sub>Browse repositories, star projects &amp; check latest commits</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="mailto:chimataraghuram@gmail.com">
-        <img src="https://img.shields.io/badge/EMAIL-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
-      </a>
-      <br/><br/>
-      <strong>📧 Direct Inquiries</strong><br/>
-      <sub>Fast response for project collaborations, freelancing &amp; roles</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://github.com/sponsors/chimataraghuram">
-        <img src="https://img.shields.io/badge/SPONSOR-DB61A2?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor" />
-      </a>
-      <br/><br/>
-      <strong>💖 Support &amp; Fuel</strong><br/>
-      <sub>Fuel open-source AI builds, research &amp; developer tools</sub>
-    </td>
-  </tr>
-</table>
-
-*💡 Click any button above to reach out — I'm always open to discussing new AI projects, agent workflows, and collaborations!*
-
-**Let's build something amazing together! 🚀**
-
----
+[GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Email](mailto:chimataraghuram@gmail.com)
 
 **COOKED BY RAGHU ❤️**
 
