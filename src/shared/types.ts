@@ -2,7 +2,29 @@ export const APP_NAME = 'Screenly';
 
 export type ExportFormat = 'png' | 'jpg' | 'webp' | 'pdf';
 
-export type CaptureMode = 'visible' | 'fullpage' | 'selected';
+export type CaptureMode = 'visible' | 'fullpage' | 'selected' | 'entire-screen';
+
+export type RecordSource = 'tab' | 'screen' | 'window' | 'area';
+
+export type RecordQuality = '720p' | '1080p' | '1440p';
+
+export interface RecordingPreferences {
+  source: RecordSource;
+  tabAudio: boolean;
+  microphone: boolean;
+  webcam: boolean;
+  quality: RecordQuality;
+  countdown: 0 | 3 | 5;
+}
+
+export const DEFAULT_RECORDING_PREFERENCES: RecordingPreferences = {
+  source: 'tab',
+  tabAudio: true,
+  microphone: false,
+  webcam: false,
+  quality: '1080p',
+  countdown: 3,
+};
 
 export interface SelectionRect {
   x: number;

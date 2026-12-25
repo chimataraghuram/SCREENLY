@@ -1,324 +1,922 @@
-import type { CaptureMode, ExportFormat } from '../shared/types';
+import type {
+  CaptureMode,
+  ExportFormat,
+  RecordQuality,
+  RecordSource,
+  RecordingPreferences,
+} from '../shared/types';
+
+declare global {
+  interface Window {
+    EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
+  }
+}
+
+type WheelMode = 'screenshot' | 'record';
+type HubState = 'idle' | 'capturing' | 'processing' | 'saving';
+type RecordingState = 'idle' | 'countdown' | 'recording' | 'paused';
 
 const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
   defaultFormat: 'png',
   quickDownload: false,
 };
 
+const DEFAULT_REC_PREFS: RecordingPreferences = {
+  source: 'tab',
+  tabAudio: true,
+  microphone: false,
+  webcam: false,
+  quality: '1080p',
+  countdown: 3,
+};
+
+const QUALITY_MAP: Record<RecordQuality, { width: number; height: number; fps: number }> = {
+  '720p': { width: 1280, height: 720, fps: 30 },
+  '1080p': { width: 1920, height: 1080, fps: 30 },
+  '1440p': { width: 2560, height: 1440, fps: 30 },
+};
+
+const FORMAT_LIST: ExportFormat[] = ['png', 'jpg', 'webp', 'pdf'];
+const FORMAT_LABELS: Record<ExportFormat, string> = {
+  png: 'PNG',
+  jpg: 'JPG',
+  webp: 'WebP',
+  pdf: 'PDF',
+};
+
+const ICONS = {
+  captureArea: `<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="8" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2"/>`,
+  visible: `<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
+  fullPage: `<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 7h6M9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  entireScreen: `<rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 20h8M12 17v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+  record: `<rect x="2.5" y="6" width="13.5" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 10 5-3v10l-5-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>`,
+  colorPicker: `<path d="m15 5 4 4-9.5 9.5a2 2 0 0 1-1 .55L5 20l.95-3.5a2 2 0 0 1 .55-1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
+  convert: `<path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  moreTools: `<rect x="4" y="4" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="4" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="4" y="15" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="15" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor" opacity="0.65"/>`,
+  tab: `<rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 9h18M7 6.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  window: `<rect x="3" y="6" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
+  tabAudio: `<path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  mic: `<rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+  webcam: `<circle cx="12" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/><path d="M7 20h10M9 16l-1 4M15 16l1 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  quality: `<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
+  history: `<path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  settings: `<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  back: `<path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  camera: `<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/>`,
+  pause: `<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>`,
+  play: `<polygon points="7,5 19,12 7,19" fill="currentColor"/>`,
+  stop: `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>`,
+  minimize: `<path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+};
+
+function formatElapsed(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function buildRecordingFilename(): string {
+  const now = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}_${p(now.getHours())}-${p(now.getMinutes())}-${p(now.getSeconds())}`;
+  return `screenly-recording-${stamp}.webm`;
+}
+
+function pickSupportedMimeType(): string {
+  const candidates = [
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ];
+  for (const mime of candidates) {
+    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(mime)) {
+      return mime;
+    }
+  }
+  return 'video/webm';
+}
+
 (() => {
   const ROOT_ID = 'screenly-radial-root';
-  const existing = document.getElementById(ROOT_ID);
+  const existing = document.getElementById(ROOT_ID) as (HTMLElement & { __screenlyExpand?: () => void }) | null;
   if (existing) {
-    existing.remove();
+    if (typeof existing.__screenlyExpand === 'function') {
+      existing.__screenlyExpand();
+    } else {
+      existing.remove();
+    }
     return;
   }
 
-  const host = document.createElement('div');
+  const host = document.createElement('div') as HTMLElement & { __screenlyExpand?: () => void };
   host.id = ROOT_ID;
   host.style.cssText =
-    'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;margin:0;padding:0;';
+    'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;margin:0;padding:0;pointer-events:none;';
 
   const shadow = host.attachShadow({ mode: 'closed' });
 
   const style = document.createElement('style');
   style.textContent = `
+    :host {
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.24);
+      --accent-border: rgba(56, 189, 248, 0.78);
+      --accent-glow: rgba(56, 189, 248, 0.42);
+      --rec: #f43f5e;
+      --rec-soft: rgba(244, 63, 94, 0.24);
+      --rec-border: rgba(244, 63, 94, 0.85);
+      --rec-glow: rgba(244, 63, 94, 0.45);
+      --glass-bg: rgba(15, 23, 42, 0.38);
+      --glass-hub: rgba(12, 18, 34, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.78);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
     * { box-sizing: border-box; user-select: none; }
+
     .backdrop {
       position: fixed;
       inset: 0;
-      display: grid;
-      place-items: center;
-      background: rgba(8, 11, 22, 0.35);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      pointer-events: auto;
+      background: rgba(6, 10, 22, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       animation: fadeIn 0.22s ease-out forwards;
     }
     .backdrop.closing {
       animation: fadeOut 0.18s ease-in forwards;
     }
+    .backdrop.minimized {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      pointer-events: none;
+    }
+    .backdrop.minimized .mode-bar,
+    .backdrop.minimized .wheel-wrap {
+      display: none;
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: dropIn 0.28s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.64);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--accent-glow);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .backdrop[data-mode="record"] .mode-pill {
+      border-color: var(--rec-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--rec-glow);
+    }
+    .mode-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      color: var(--accent);
+    }
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rec);
+      box-shadow: 0 0 10px var(--rec);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 14px 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(18px);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .back-btn:hover {
+      transform: translateX(-2px);
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+    .back-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .back-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+    .hidden { display: none !important; }
+
     .wheel-wrap {
       position: relative;
-      width: 360px;
-      height: 360px;
+      width: min(464px, 92vw);
+      height: min(464px, 92vw);
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.26);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--glass-bg);
+      backdrop-filter: blur(30px) saturate(185%);
+      -webkit-backdrop-filter: blur(30px) saturate(185%);
+      border: 1.25px solid var(--glass-border);
       box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.45),
-        inset 0 1px 2px rgba(255, 255, 255, 0.25);
-      animation: popIn 0.3s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+        0 28px 72px rgba(0, 0, 0, 0.56),
+        inset 0 1px 2px rgba(255, 255, 255, 0.24);
+      animation: popIn 0.3s cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .backdrop[data-mode="record"] .wheel-wrap {
+      border-color: rgba(244, 63, 94, 0.36);
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.58),
+        0 0 36px rgba(244, 63, 94, 0.16),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    }
+    .wheel-wrap.morphing {
+      animation: wheelMorph 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
     }
     .backdrop.closing .wheel-wrap {
       animation: popOut 0.18s ease-in forwards;
     }
+
     svg.wheel {
       width: 100%;
       height: 100%;
       display: block;
       overflow: visible;
     }
+
     .wedge {
       cursor: pointer;
-      transform-origin: 180px 180px;
+      transform-origin: 232px 232px;
+      outline: none;
       opacity: 0;
-      animation: wedgeIn 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
-      transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1), filter 0.2s ease;
+      animation: wedgeIn 0.3s cubic-bezier(0.22, 1.22, 0.36, 1) forwards;
+      transition: transform 0.18s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.18s ease;
     }
     .wedge path.slice {
-      fill: rgba(255, 255, 255, 0.06);
-      stroke: rgba(255, 255, 255, 0.12);
+      fill: rgba(255, 255, 255, 0.055);
+      stroke: rgba(255, 255, 255, 0.14);
       stroke-width: 1.2;
-      transition: fill 0.2s ease, stroke 0.2s ease;
+      transition: fill 0.18s ease, stroke 0.18s ease;
     }
-    .wedge:hover {
-      transform: scale(1.045);
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.4));
+    .wedge:hover,
+    .wedge:focus-visible {
+      transform: scale(1.032);
+      filter: drop-shadow(0 0 14px var(--accent-glow));
     }
-    .wedge:hover path.slice {
-      fill: rgba(255, 255, 255, 0.18);
-      stroke: rgba(255, 255, 255, 0.55);
+    .wedge:hover path.slice,
+    .wedge:focus-visible path.slice {
+      fill: rgba(56, 189, 248, 0.22);
+      stroke: rgba(125, 211, 252, 0.9);
     }
-    .wedge:active {
-      transform: scale(0.98);
+    .wedge.accent-red:hover,
+    .wedge.accent-red:focus-visible {
+      filter: drop-shadow(0 0 16px var(--rec-glow));
+    }
+    .wedge.accent-red:hover path.slice,
+    .wedge.accent-red:focus-visible path.slice {
+      fill: rgba(244, 63, 94, 0.26);
+      stroke: rgba(251, 113, 133, 0.92);
+    }
+    .backdrop[data-mode="record"] .wedge:hover,
+    .backdrop[data-mode="record"] .wedge:focus-visible {
+      filter: drop-shadow(0 0 14px var(--rec-glow));
+    }
+    .backdrop[data-mode="record"] .wedge:hover path.slice,
+    .backdrop[data-mode="record"] .wedge:focus-visible path.slice {
+      fill: rgba(244, 63, 94, 0.2);
+      stroke: rgba(251, 113, 133, 0.88);
     }
     .wedge.active path.slice {
-      fill: rgba(56, 189, 248, 0.28);
-      stroke: rgba(56, 189, 248, 0.85);
-      animation: activePulse 2.2s ease-in-out infinite;
+      fill: rgba(56, 189, 248, 0.26);
+      stroke: rgba(56, 189, 248, 0.9);
+    }
+    .backdrop[data-mode="record"] .wedge.active path.slice {
+      fill: rgba(244, 63, 94, 0.28);
+      stroke: rgba(244, 63, 94, 0.95);
+    }
+    .wedge:active {
+      transform: scale(0.985);
+    }
+    .wedge g.icon {
+      color: var(--text);
+      pointer-events: none;
+    }
+    .wedge.accent-red g.icon {
+      color: #fda4af;
+    }
+    .wedge.active g.icon {
+      color: #7dd3fc;
+    }
+    .backdrop[data-mode="record"] .wedge.active g.icon {
+      color: #fda4af;
     }
     .wedge text {
       pointer-events: none;
-      fill: #f8fafc;
+      fill: var(--text);
       text-anchor: middle;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
     .wedge text.title {
-      font-size: 12.5px;
+      font-size: 12.2px;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
     .wedge text.sub {
-      font-size: 9.5px;
-      fill: rgba(226, 232, 240, 0.78);
+      font-size: 9.8px;
+      fill: var(--muted);
       font-weight: 500;
     }
+
+    .divider-line {
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 1.5;
+      stroke-dasharray: 3 4;
+      pointer-events: none;
+    }
+
+    /* Center Hub */
     .hub {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 112px;
-      height: 112px;
+      width: 40%;
+      height: 40%;
+      min-width: 162px;
+      min-height: 162px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1.5px solid rgba(255, 255, 255, 0.26);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      background: var(--glass-hub);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      color: #f8fafc;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1), border-color 0.2s ease;
+      padding: 12px;
+      gap: 7px;
+      color: var(--text);
+      text-align: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .hub:hover {
-      transform: translate(-50%, -50%) scale(1.06);
-      border-color: rgba(56, 189, 248, 0.8);
+    .backdrop[data-mode="record"] .hub {
+      border-color: rgba(244, 63, 94, 0.45);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(244, 63, 94, 0.18);
     }
-    .hub:active {
-      transform: translate(-50%, -50%) scale(0.96);
+    .hub[data-state="capturing"],
+    .hub[data-state="processing"],
+    .hub[data-state="saving"] {
+      border-color: var(--accent);
+      animation: hubStatePulse 1.1s ease-in-out infinite;
+    }
+
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .hub-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       background: linear-gradient(135deg, #38bdf8, #0284c7);
       color: #0b1120;
-      font: 800 15px/1 system-ui, sans-serif;
+      font: 800 13px/1 system-ui, sans-serif;
       display: grid;
       place-items: center;
-      margin-bottom: 2px;
+      flex-shrink: 0;
     }
     .hub-title {
-      font: 700 12px/1.1 system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
-    .hub-sub {
-      font: 600 10px/1.1 system-ui, sans-serif;
-      color: #38bdf8;
-      text-transform: uppercase;
+
+    .fmt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      width: 100%;
+      max-width: 150px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .fmt-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 3.5px 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    @keyframes fadeOut {
-      from { opacity: 1; }
-      to { opacity: 0; }
+    .fmt-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.78) rotate(-8deg); }
-      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    .fmt-btn.active {
+      background: var(--accent);
+      color: #061220;
     }
-    @keyframes popOut {
-      from { opacity: 1; transform: scale(1); }
-      to { opacity: 0; transform: scale(0.84); }
+    .fmt-btn:focus-visible,
+    .hub-chip:focus-visible,
+    .icon-btn:focus-visible,
+    .rec-start-btn:focus-visible,
+    .rec-ctrl-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
     }
-    @keyframes wedgeIn {
-      from { opacity: 0; transform: scale(0.82); }
-      to { opacity: 1; transform: scale(1); }
+
+    .hub-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    @keyframes activePulse {
-      0%, 100% { stroke: rgba(56, 189, 248, 0.75); }
-      50% { stroke: rgba(125, 211, 252, 1); }
+    .hub-chip {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
+    .hub-chip:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .hub-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-border);
+      color: #bae6fd;
+    }
+    .backdrop[data-mode="record"] .hub-chip.active {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rec-border);
+      color: #fecdd3;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      transform: scale(1.08);
+    }
+    .icon-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .hub-status {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #7dd3fc;
+      min-height: 12px;
+    }
+
+    /* Record hub controls */
+    .rec-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--rec);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+    }
+    .rec-badge-inner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--rec);
+    }
+    .rec-badge.live .rec-badge-inner {
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+    .rec-badge.paused {
+      border-color: #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
+    }
+    .rec-badge.paused .rec-badge-inner {
+      background: #f59e0b;
+      animation: none;
+    }
+    .rec-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .rec-timer {
+      font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+    .rec-start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.42);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .rec-start-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.08);
+    }
+    .rec-start-btn:active {
+      transform: scale(0.96);
+    }
+    .rec-start-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .rec-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .rec-ctrl-btn:hover {
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .rec-ctrl-btn.stop {
+      background: var(--rec);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .rec-ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Toast & Countdown & Mini pill */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast.error {
+      border-color: var(--rec-border);
+    }
+
     .countdown-pill {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .countdown-pill.record {
+      border-color: var(--rec-border);
+    }
+
+    .mini-rec-pill {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 14px;
+      border-radius: 999px;
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--rec-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 18px var(--rec-glow);
+      color: #fff;
+      font: 700 12.5px/1 ui-monospace, SFMono-Regular, monospace;
+      cursor: pointer;
+    }
+    .mini-rec-pill button {
+      border: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .mini-rec-pill button.stop {
+      background: var(--rec);
+    }
+    .mini-rec-pill button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .webcam-pip {
+      position: fixed;
+      bottom: 72px;
+      right: 22px;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid var(--rec);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      cursor: grab;
+      background: #0b1120;
+    }
+    .webcam-pip video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    /* Inline Area Selector for Area Recording */
+    .area-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: auto;
+      cursor: crosshair;
+      background: rgba(6, 10, 22, 0.35);
+      z-index: 30;
+    }
+    .area-box {
+      position: fixed;
+      display: none;
+      border: 2px solid var(--rec);
+      box-shadow: 0 0 0 9999px rgba(6, 10, 22, 0.45);
+      pointer-events: none;
+    }
+    .area-hint {
       position: fixed;
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      color: #f8fafc;
-      font: 700 13px/1.2 system-ui, sans-serif;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--rec-border);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.84) rotate(-4deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes popOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.88); }
+    }
+    @keyframes wheelMorph {
+      0% { opacity: 0.72; transform: scale(0.93) rotate(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes wedgeIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+    @keyframes hubStatePulse {
+      0%, 100% { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 0 10px rgba(56, 189, 248, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .backdrop,
+      .mode-bar,
+      .wheel-wrap,
+      .wheel-wrap.morphing,
+      .wedge,
+      .rec-dot,
+      .rec-badge.live .rec-badge-inner,
+      .hub {
+        animation: none !important;
+        transition: none !important;
+      }
+      .wedge { opacity: 1; }
     }
   `;
 
-  type WedgeItem =
-    | { kind: 'capture'; mode: CaptureMode; title: string; sub: string }
-    | { kind: 'format'; format: ExportFormat; title: string; sub: string }
-    | { kind: 'toggle'; title: string; sub: string };
-
-  const ITEMS: WedgeItem[] = [
-    { kind: 'capture', mode: 'fullpage', title: 'Full Page', sub: 'Entire scroll' },
-    { kind: 'capture', mode: 'visible', title: 'Visible', sub: 'Current view' },
-    { kind: 'capture', mode: 'selected', title: 'Selected', sub: 'Drag crop' },
-    { kind: 'format', format: 'webp', title: 'WebP', sub: 'For web' },
-    { kind: 'format', format: 'pdf', title: 'PDF', sub: 'Document' },
-    { kind: 'format', format: 'jpg', title: 'JPG', sub: 'Smaller' },
-    { kind: 'format', format: 'png', title: 'PNG', sub: 'Lossless' },
-    { kind: 'toggle', title: 'Quick', sub: 'Preview' },
-  ];
-
-  const cx = 180;
-  const cy = 180;
-  const rInner = 64;
-  const rOuter = 168;
-  const gapDeg = 2.4;
-  const sliceDeg = 360 / ITEMS.length;
+  // Geometry constants: 8 segments, split along vertical 0/180 axis
+  const SIZE = 464;
+  const CX = 232;
+  const CY = 232;
+  const R_INNER = 98;
+  const R_OUTER = 218;
+  const GAP_DEG = 2.4;
 
   function polar(r: number, deg: number) {
     const rad = ((deg - 90) * Math.PI) / 180;
-    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) };
   }
 
   function wedgePath(startDeg: number, endDeg: number): string {
-    const p1 = polar(rOuter, startDeg);
-    const p2 = polar(rOuter, endDeg);
-    const p3 = polar(rInner, endDeg);
-    const p4 = polar(rInner, startDeg);
+    const p1 = polar(R_OUTER, startDeg);
+    const p2 = polar(R_OUTER, endDeg);
+    const p3 = polar(R_INNER, endDeg);
+    const p4 = polar(R_INNER, startDeg);
     const largeArc = endDeg - startDeg > 180 ? 1 : 0;
     return [
       `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-      `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+      `A ${R_OUTER} ${R_OUTER} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
       `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-      `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+      `A ${R_INNER} ${R_INNER} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
       'Z',
     ].join(' ');
   }
 
+  interface WedgeDef {
+    id: string;
+    startDeg: number;
+    endDeg: number;
+    title: string;
+    sub: string;
+    icon: string;
+    accentRed?: boolean;
+    active?: boolean;
+    ariaLabel: string;
+    onSelect: () => void;
+  }
+
+  // State
+  let wheelMode: WheelMode = 'screenshot';
+  let currentFormat: ExportFormat = DEFAULT_PREFS.defaultFormat;
+  let quickDownload = DEFAULT_PREFS.quickDownload;
+  let captureDelay: 0 | 3 | 5 = 0;
+  let hubState: HubState = 'idle';
+  let hubStatusText = '';
+
+  const recPrefs: RecordingPreferences = { ...DEFAULT_REC_PREFS };
+  let recState: RecordingState = 'idle';
+  let isMinimized = false;
+  let elapsedSec = 0;
+  let elapsedTimer: number | null = null;
+  let toastTimer: number | null = null;
+
+  // Live recording resources
+  let mediaRecorder: MediaRecorder | null = null;
+  let recordedChunks: Blob[] = [];
+  let displayStream: MediaStream | null = null;
+  let micStream: MediaStream | null = null;
+  let webcamStream: MediaStream | null = null;
+  let audioCtx: AudioContext | null = null;
+  let cropRafId: number | null = null;
+  let cropVideo: HTMLVideoElement | null = null;
+  let webcamPipEl: HTMLDivElement | null = null;
+
+  // Root DOM inside Shadow DOM
   const backdrop = document.createElement('div');
   backdrop.className = 'backdrop';
+  backdrop.dataset.mode = 'screenshot';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', 'Screenly radial menu');
 
-  const wrap = document.createElement('div');
-  wrap.className = 'wheel-wrap';
+  const modeBar = document.createElement('div');
+  modeBar.className = 'mode-bar';
+
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button';
+  backBtn.className = 'back-btn hidden';
+  backBtn.setAttribute('aria-label', 'Back to Screenshot wheel');
+  backBtn.innerHTML = `<svg viewBox="0 0 24 24">${ICONS.back}</svg><span>Back</span>`;
+
+  const modePill = document.createElement('div');
+  modePill.className = 'mode-pill';
+
+  modeBar.append(backBtn, modePill);
+
+  const wheelWrap = document.createElement('div');
+  wheelWrap.className = 'wheel-wrap';
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('class', 'wheel');
-  svg.setAttribute('viewBox', '0 0 360 360');
+  svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
 
-  const defs = document.createElementNS(svgNS, 'defs');
-  defs.innerHTML = `
-    <linearGradient id="screenlyHoverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.88" />
-      <stop offset="100%" stop-color="#ec4899" stop-opacity="0.88" />
-    </linearGradient>
-  `;
-  svg.appendChild(defs);
-
-  let currentFormat: ExportFormat = DEFAULT_PREFS.defaultFormat;
-  let quickDownload = DEFAULT_PREFS.quickDownload;
-  let delaySeconds = 0;
-
-  const hub = document.createElement('button');
-  hub.type = 'button';
+  const hub = document.createElement('div');
   hub.className = 'hub';
-  hub.title = 'Click to cycle timer (0s / 3s / 5s)';
-  hub.innerHTML = `
-    <div class="hub-logo">S</div>
-    <div class="hub-title">Screenly</div>
-    <div class="hub-sub" id="hub-fmt">PNG</div>
-    <div class="hub-sub" id="hub-timer" style="color:#94a3b8;font-size:9px;">Timer: 0s</div>
-  `;
-  const hubFmt = hub.querySelector('#hub-fmt') as HTMLDivElement;
-  const hubTimer = hub.querySelector('#hub-timer') as HTMLDivElement;
+  hub.dataset.state = 'idle';
 
-  const wedgeGroups: Array<{ g: SVGGElement; item: WedgeItem; subEl: SVGTextElement }> = [];
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
 
-  ITEMS.forEach((item, idx) => {
-    const start = idx * sliceDeg - sliceDeg / 2 + gapDeg / 2;
-    const end = (idx + 1) * sliceDeg - sliceDeg / 2 - gapDeg / 2;
-    const mid = (start + end) / 2;
-    const labelPos = polar((rInner + rOuter) / 2, mid);
+  const miniPill = document.createElement('div');
+  miniPill.className = 'mini-rec-pill hidden';
 
-    const g = document.createElementNS(svgNS, 'g');
-    g.setAttribute('class', 'wedge');
-    g.style.animationDelay = `${idx * 28}ms`;
-
-    const path = document.createElementNS(svgNS, 'path');
-    path.setAttribute('class', 'slice');
-    path.setAttribute('d', wedgePath(start, end));
-
-    const titleEl = document.createElementNS(svgNS, 'text');
-    titleEl.setAttribute('class', 'title');
-    titleEl.setAttribute('x', labelPos.x.toFixed(1));
-    titleEl.setAttribute('y', (labelPos.y - 3).toFixed(1));
-    titleEl.textContent = item.title;
-
-    const subEl = document.createElementNS(svgNS, 'text');
-    subEl.setAttribute('class', 'sub');
-    subEl.setAttribute('x', labelPos.x.toFixed(1));
-    subEl.setAttribute('y', (labelPos.y + 11).toFixed(1));
-    subEl.textContent = item.sub;
-
-    g.append(path, titleEl, subEl);
-    svg.appendChild(g);
-    wedgeGroups.push({ g, item, subEl });
-  });
-
-  function syncUI() {
-    hubFmt.textContent = `${currentFormat.toUpperCase()} • ${quickDownload ? 'FAST' : 'PREVIEW'}`;
-    hubTimer.textContent = `Timer: ${delaySeconds}s`;
-    for (const { g, item, subEl } of wedgeGroups) {
-      if (item.kind === 'format') {
-        g.classList.toggle('active', item.format === currentFormat);
-      } else if (item.kind === 'toggle') {
-        g.classList.toggle('active', quickDownload);
-        subEl.textContent = quickDownload ? 'Instant' : 'Preview';
-      }
-    }
+  function showToast(msg: string, isError = false) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('error', isError);
+    toastEl.classList.add('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
   function closeWheel(afterClose?: () => void) {
+    if (recState === 'recording' || recState === 'paused') {
+      // Never kill an active recording on backdrop click/Esc — minimize instead
+      setMinimized(true);
+      afterClose?.();
+      return;
+    }
     window.removeEventListener('keydown', onKeyDown, true);
     backdrop.classList.add('closing');
     setTimeout(() => {
@@ -327,75 +925,1088 @@ const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
     }, 180);
   }
 
+  function setMinimized(min: boolean) {
+    isMinimized = min;
+    backdrop.classList.toggle('minimized', min);
+    miniPill.classList.toggle('hidden', !min || (recState !== 'recording' && recState !== 'paused'));
+    renderMiniPill();
+  }
+
+  host.__screenlyExpand = () => {
+    if (isMinimized) {
+      setMinimized(false);
+    } else if (recState === 'recording' || recState === 'paused') {
+      setMinimized(true);
+    } else {
+      closeWheel();
+    }
+  };
+
+  function switchMode(next: WheelMode) {
+    if (wheelMode === next) return;
+    wheelMode = next;
+    backdrop.dataset.mode = next;
+    wheelWrap.classList.remove('morphing');
+    // Force reflow for replay
+    void wheelWrap.offsetWidth;
+    wheelWrap.classList.add('morphing');
+    renderAll();
+  }
+
+  async function savePrefs() {
+    await chrome.storage.local.set({
+      defaultFormat: currentFormat,
+      quickDownload,
+    });
+  }
+
+  async function saveRecPrefs() {
+    await chrome.storage.local.set({ screenly_rec_prefs: recPrefs });
+  }
+
+  function getScreenshotWedges(): WedgeDef[] {
+    // Left half (180 -> 360), top to bottom:
+    //   Capture Area (315-360), Visible Page (270-315), Full Page (225-270), Entire Screen (180-225)
+    // Right half (0 -> 180), top to bottom:
+    //   Screen Record (0-45), Color Picker (45-90), Convert (90-135), More Tools (135-180)
+    return [
+      {
+        id: 'capture-area',
+        startDeg: 315,
+        endDeg: 360,
+        title: 'Capture Area',
+        sub: 'Drag region',
+        icon: ICONS.captureArea,
+        ariaLabel: 'Capture Area screenshot',
+        onSelect: () => triggerScreenshot('selected'),
+      },
+      {
+        id: 'visible-page',
+        startDeg: 270,
+        endDeg: 315,
+        title: 'Visible Page',
+        sub: 'Current view',
+        icon: ICONS.visible,
+        ariaLabel: 'Visible Page screenshot',
+        onSelect: () => triggerScreenshot('visible'),
+      },
+      {
+        id: 'full-page',
+        startDeg: 225,
+        endDeg: 270,
+        title: 'Full Page',
+        sub: 'Entire scroll',
+        icon: ICONS.fullPage,
+        ariaLabel: 'Full Page screenshot',
+        onSelect: () => triggerScreenshot('fullpage'),
+      },
+      {
+        id: 'entire-screen',
+        startDeg: 180,
+        endDeg: 225,
+        title: 'Entire Screen',
+        sub: 'Full monitor',
+        icon: ICONS.entireScreen,
+        ariaLabel: 'Entire Screen screenshot',
+        onSelect: () => captureEntireScreen(),
+      },
+      {
+        id: 'screen-record',
+        startDeg: 0,
+        endDeg: 45,
+        title: 'Screen Record',
+        sub: 'Tab / Screen',
+        icon: ICONS.record,
+        accentRed: true,
+        ariaLabel: 'Switch to Screen Record wheel',
+        onSelect: () => switchMode('record'),
+      },
+      {
+        id: 'color-picker',
+        startDeg: 45,
+        endDeg: 90,
+        title: 'Color Picker',
+        sub: 'Pick & copy',
+        icon: ICONS.colorPicker,
+        ariaLabel: 'Color Picker',
+        onSelect: () => runColorPicker(),
+      },
+      {
+        id: 'convert',
+        startDeg: 90,
+        endDeg: 135,
+        title: 'Convert',
+        sub: 'Web images',
+        icon: ICONS.convert,
+        ariaLabel: 'Convert image formats',
+        onSelect: () => showToast('Right-click any web image → Screenly — Save Image As'),
+      },
+      {
+        id: 'more-tools',
+        startDeg: 135,
+        endDeg: 180,
+        title: 'More Tools',
+        sub: 'Options & info',
+        icon: ICONS.moreTools,
+        ariaLabel: 'More Tools and Settings',
+        onSelect: () => {
+          chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' });
+          closeWheel();
+        },
+      },
+    ];
+  }
+
+  function getRecordWedges(): WedgeDef[] {
+    const q = recPrefs.quality;
+    return [
+      // Left half: Recording sources (top to bottom)
+      {
+        id: 'rec-tab',
+        startDeg: 315,
+        endDeg: 360,
+        title: 'Current Tab',
+        sub: 'This tab',
+        icon: ICONS.tab,
+        active: recPrefs.source === 'tab',
+        ariaLabel: 'Record Current Tab',
+        onSelect: () => {
+          recPrefs.source = 'tab';
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-screen',
+        startDeg: 270,
+        endDeg: 315,
+        title: 'Entire Screen',
+        sub: 'Full monitor',
+        icon: ICONS.entireScreen,
+        active: recPrefs.source === 'screen',
+        ariaLabel: 'Record Entire Screen',
+        onSelect: () => {
+          recPrefs.source = 'screen';
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-window',
+        startDeg: 225,
+        endDeg: 270,
+        title: 'App Window',
+        sub: 'Pick window',
+        icon: ICONS.window,
+        active: recPrefs.source === 'window',
+        ariaLabel: 'Record Application Window',
+        onSelect: () => {
+          recPrefs.source = 'window';
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-area',
+        startDeg: 180,
+        endDeg: 225,
+        title: 'Selected Area',
+        sub: 'Crop region',
+        icon: ICONS.captureArea,
+        active: recPrefs.source === 'area',
+        ariaLabel: 'Record Selected Area',
+        onSelect: () => {
+          recPrefs.source = 'area';
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      // Right half: Recording options (top to bottom)
+      {
+        id: 'rec-audio',
+        startDeg: 0,
+        endDeg: 45,
+        title: 'Tab Audio',
+        sub: recPrefs.tabAudio ? 'On' : 'Off',
+        icon: ICONS.tabAudio,
+        active: recPrefs.tabAudio,
+        ariaLabel: `Toggle Tab Audio (${recPrefs.tabAudio ? 'On' : 'Off'})`,
+        onSelect: () => {
+          recPrefs.tabAudio = !recPrefs.tabAudio;
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-mic',
+        startDeg: 45,
+        endDeg: 90,
+        title: 'Microphone',
+        sub: recPrefs.microphone ? 'On' : 'Off',
+        icon: ICONS.mic,
+        active: recPrefs.microphone,
+        ariaLabel: `Toggle Microphone (${recPrefs.microphone ? 'On' : 'Off'})`,
+        onSelect: () => {
+          recPrefs.microphone = !recPrefs.microphone;
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-webcam',
+        startDeg: 90,
+        endDeg: 135,
+        title: 'Webcam',
+        sub: recPrefs.webcam ? 'PiP On' : 'Off',
+        icon: ICONS.webcam,
+        active: recPrefs.webcam,
+        ariaLabel: `Toggle Webcam Overlay (${recPrefs.webcam ? 'On' : 'Off'})`,
+        onSelect: () => {
+          recPrefs.webcam = !recPrefs.webcam;
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+      {
+        id: 'rec-quality',
+        startDeg: 135,
+        endDeg: 180,
+        title: 'Quality',
+        sub: `${q} · 30fps`,
+        icon: ICONS.quality,
+        ariaLabel: `Cycle recording quality (current ${q})`,
+        onSelect: () => {
+          recPrefs.quality = q === '720p' ? '1080p' : q === '1080p' ? '1440p' : '720p';
+          saveRecPrefs();
+          renderAll();
+        },
+      },
+    ];
+  }
+
+  async function runCountdown(seconds: number, isRecord: boolean): Promise<boolean> {
+    if (seconds <= 0) return true;
+    let cancelled = false;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelled = true;
+      }
+    };
+    window.addEventListener('keydown', onEsc, true);
+
+    const pillHost = document.createElement('div');
+    pillHost.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;';
+    const pillShadow = pillHost.attachShadow({ mode: 'closed' });
+    const pillStyle = document.createElement('style');
+    pillStyle.textContent = style.textContent;
+    const pill = document.createElement('div');
+    pill.className = `countdown-pill${isRecord ? ' record' : ''}`;
+    pillShadow.append(pillStyle, pill);
+    document.documentElement.appendChild(pillHost);
+
+    try {
+      for (let s = seconds; s > 0; s--) {
+        if (cancelled) return false;
+        pill.textContent = isRecord
+          ? `Screenly: Recording in ${s}s… (Esc to cancel)`
+          : `Screenly: Capturing in ${s}s… (Esc to cancel)`;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      if (cancelled) return false;
+      pillHost.remove();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return true;
+    } finally {
+      window.removeEventListener('keydown', onEsc, true);
+      pillHost.remove();
+    }
+  }
+
+  async function triggerScreenshot(mode: CaptureMode) {
+    const waitSec = captureDelay;
+    hubState = 'capturing';
+    hubStatusText = 'Capturing…';
+    renderHub();
+
+    closeWheel(async () => {
+      if (waitSec > 0) {
+        const ok = await runCountdown(waitSec, false);
+        if (!ok) return;
+      }
+      chrome.runtime.sendMessage({
+        type: 'POPUP_CAPTURE',
+        mode,
+        format: currentFormat,
+        quickDownload,
+      });
+    });
+  }
+
+  async function captureEntireScreen() {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      showToast('Entire screen capture is not supported in this browser.', true);
+      return;
+    }
+    hubState = 'capturing';
+    hubStatusText = 'Select screen…';
+    renderHub();
+
+    let stream: MediaStream | null = null;
+    try {
+      backdrop.style.visibility = 'hidden';
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { displaySurface: 'monitor' } as MediaTrackConstraints,
+        audio: false,
+      });
+      hubState = 'processing';
+      hubStatusText = 'Processing…';
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.muted = true;
+      await video.play();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const width = video.videoWidth || window.screen.width;
+      const height = video.videoHeight || window.screen.height;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.drawImage(video, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/png');
+
+      hubState = 'saving';
+      hubStatusText = 'Saving…';
+      renderHub();
+
+      const resp = (await chrome.runtime.sendMessage({
+        type: 'ENTIRE_SCREEN_CAPTURED',
+        dataUrl,
+        width,
+        height,
+        format: currentFormat,
+        quickDownload,
+      })) as { ok: boolean; error?: string };
+
+      if (!resp?.ok) throw new Error(resp?.error || 'Failed to save screen capture');
+      backdrop.style.visibility = 'visible';
+      closeWheel();
+    } catch (err) {
+      backdrop.style.visibility = 'visible';
+      hubState = 'idle';
+      hubStatusText = '';
+      renderHub();
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.toLowerCase().includes('cancel') && !msg.toLowerCase().includes('permission')) {
+        showToast(msg, true);
+      } else {
+        showToast('Screen capture cancelled.');
+      }
+    } finally {
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    }
+  }
+
+  async function runColorPicker() {
+    if (!window.EyeDropper) {
+      showToast('Color Picker requires a Chromium browser with EyeDropper support.', true);
+      return;
+    }
+    backdrop.style.visibility = 'hidden';
+    try {
+      const dropper = new window.EyeDropper();
+      const result = await dropper.open();
+      await navigator.clipboard.writeText(result.sRGBHex);
+      backdrop.style.visibility = 'visible';
+      showToast(`Copied color ${result.sRGBHex}`);
+    } catch {
+      backdrop.style.visibility = 'visible';
+    }
+  }
+
+  function selectAreaForRecording(): Promise<{ x: number; y: number; width: number; height: number } | null> {
+    return new Promise((resolve) => {
+      const overlay = document.createElement('div');
+      overlay.className = 'area-overlay';
+      const hint = document.createElement('div');
+      hint.className = 'area-hint';
+      hint.textContent = 'Drag to select area to record • Press Esc to cancel';
+      const box = document.createElement('div');
+      box.className = 'area-box';
+      overlay.append(box, hint);
+      shadow.appendChild(overlay);
+
+      let dragging = false;
+      let sx = 0;
+      let sy = 0;
+
+      const done = (rect: { x: number; y: number; width: number; height: number } | null) => {
+        window.removeEventListener('keydown', onEsc, true);
+        window.removeEventListener('mousemove', onMove, true);
+        window.removeEventListener('mouseup', onUp, true);
+        overlay.remove();
+        resolve(rect);
+      };
+      const onEsc = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          done(null);
+        }
+      };
+      const onMove = (e: MouseEvent) => {
+        if (!dragging) return;
+        const x = Math.min(sx, e.clientX);
+        const y = Math.min(sy, e.clientY);
+        const width = Math.abs(e.clientX - sx);
+        const height = Math.abs(e.clientY - sy);
+        box.style.left = `${x}px`;
+        box.style.top = `${y}px`;
+        box.style.width = `${width}px`;
+        box.style.height = `${height}px`;
+      };
+      const onUp = (e: MouseEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        const x = Math.min(sx, e.clientX);
+        const y = Math.min(sy, e.clientY);
+        const width = Math.abs(e.clientX - sx);
+        const height = Math.abs(e.clientY - sy);
+        done(width >= 16 && height >= 16 ? { x, y, width, height } : null);
+      };
+
+      overlay.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        box.style.display = 'block';
+        box.style.left = `${sx}px`;
+        box.style.top = `${sy}px`;
+        box.style.width = '0px';
+        box.style.height = '0px';
+      });
+      window.addEventListener('mousemove', onMove, true);
+      window.addEventListener('mouseup', onUp, true);
+      window.addEventListener('keydown', onEsc, true);
+    });
+  }
+
+  function mountWebcamPip(stream: MediaStream) {
+    removeWebcamPip();
+    const pip = document.createElement('div');
+    pip.className = 'webcam-pip';
+    const video = document.createElement('video');
+    video.srcObject = stream;
+    video.muted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    pip.appendChild(video);
+
+    let dragging = false;
+    let ox = 0;
+    let oy = 0;
+    pip.addEventListener('mousedown', (e) => {
+      dragging = true;
+      const r = pip.getBoundingClientRect();
+      ox = e.clientX - r.left;
+      oy = e.clientY - r.top;
+      pip.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      pip.style.left = `${Math.max(8, Math.min(window.innerWidth - 132, e.clientX - ox))}px`;
+      pip.style.top = `${Math.max(8, Math.min(window.innerHeight - 132, e.clientY - oy))}px`;
+      pip.style.right = 'auto';
+      pip.style.bottom = 'auto';
+    });
+    window.addEventListener('mouseup', () => {
+      if (dragging) {
+        dragging = false;
+        pip.style.cursor = 'grab';
+      }
+    });
+
+    shadow.appendChild(pip);
+    webcamPipEl = pip;
+  }
+
+  function removeWebcamPip() {
+    if (webcamPipEl) {
+      webcamPipEl.remove();
+      webcamPipEl = null;
+    }
+  }
+
+  function cleanupRecordingResources() {
+    if (elapsedTimer) {
+      window.clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+    if (cropRafId !== null) {
+      cancelAnimationFrame(cropRafId);
+      cropRafId = null;
+    }
+    if (cropVideo) {
+      cropVideo.srcObject = null;
+      cropVideo = null;
+    }
+    if (displayStream) {
+      displayStream.getTracks().forEach((t) => t.stop());
+      displayStream = null;
+    }
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (webcamStream) {
+      webcamStream.getTracks().forEach((t) => t.stop());
+      webcamStream = null;
+    }
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+    removeWebcamPip();
+    mediaRecorder = null;
+    isMinimized = false;
+    backdrop.classList.remove('minimized');
+    miniPill.classList.add('hidden');
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      showToast('Screen recording is not supported in this browser.', true);
+      return;
+    }
+
+    let areaRect: { x: number; y: number; width: number; height: number } | null = null;
+    if (recPrefs.source === 'area') {
+      backdrop.style.visibility = 'hidden';
+      areaRect = await selectAreaForRecording();
+      backdrop.style.visibility = 'visible';
+      if (!areaRect) {
+        showToast('Area selection cancelled.');
+        return;
+      }
+    }
+
+    const q = QUALITY_MAP[recPrefs.quality];
+    const videoConstraints: MediaTrackConstraints & { displaySurface?: string } = {
+      width: { ideal: q.width },
+      height: { ideal: q.height },
+      frameRate: { ideal: q.fps, max: 30 },
+    };
+    if (recPrefs.source === 'screen') videoConstraints.displaySurface = 'monitor';
+    if (recPrefs.source === 'window') videoConstraints.displaySurface = 'window';
+
+    try {
+      backdrop.style.visibility = 'hidden';
+      const displayOpts: DisplayMediaStreamOptions & { preferCurrentTab?: boolean } = {
+        video: videoConstraints,
+        audio: recPrefs.tabAudio,
+      };
+      if (recPrefs.source === 'tab' || recPrefs.source === 'area') {
+        displayOpts.preferCurrentTab = true;
+      }
+
+      displayStream = await navigator.mediaDevices.getDisplayMedia(displayOpts);
+
+      if (recPrefs.microphone) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch {
+          showToast('Microphone permission denied — recording without mic.', true);
+        }
+      }
+
+      if (recPrefs.webcam) {
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 320 }, height: { ideal: 320 } },
+            audio: false,
+          });
+          mountWebcamPip(webcamStream);
+        } catch {
+          showToast('Webcam permission denied — recording without webcam.', true);
+        }
+      }
+
+      // Countdown before recording actually begins
+      if (recPrefs.countdown > 0) {
+        recState = 'countdown';
+        const ok = await runCountdown(recPrefs.countdown, true);
+        if (!ok) {
+          cleanupRecordingResources();
+          recState = 'idle';
+          backdrop.style.visibility = 'visible';
+          renderAll();
+          return;
+        }
+      }
+
+      // Build final video stream (with optional local canvas crop for Selected Area)
+      let finalVideoTrack = displayStream.getVideoTracks()[0];
+      if (recPrefs.source === 'area' && areaRect) {
+        const video = document.createElement('video');
+        video.srcObject = displayStream;
+        video.muted = true;
+        await video.play();
+        cropVideo = video;
+
+        const scaleX = video.videoWidth / Math.max(1, window.innerWidth);
+        const scaleY = video.videoHeight / Math.max(1, window.innerHeight);
+        const sx = Math.max(0, Math.round(areaRect.x * scaleX));
+        const sy = Math.max(0, Math.round(areaRect.y * scaleY));
+        const sw = Math.max(2, Math.round(areaRect.width * scaleX));
+        const sh = Math.max(2, Math.round(areaRect.height * scaleY));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = sw;
+        canvas.height = sh;
+        const ctx = canvas.getContext('2d');
+        const drawLoop = () => {
+          if (ctx && cropVideo) {
+            ctx.drawImage(cropVideo, sx, sy, sw, sh, 0, 0, sw, sh);
+            cropRafId = requestAnimationFrame(drawLoop);
+          }
+        };
+        drawLoop();
+        const croppedStream = canvas.captureStream(30);
+        finalVideoTrack = croppedStream.getVideoTracks()[0];
+      }
+
+      // Mix audio tracks locally when both tab audio and mic are active
+      const outTracks: MediaStreamTrack[] = [finalVideoTrack];
+      const dispAudio = displayStream.getAudioTracks();
+      const micAudio = micStream ? micStream.getAudioTracks() : [];
+
+      if (dispAudio.length > 0 && micAudio.length > 0) {
+        audioCtx = new AudioContext();
+        const dest = audioCtx.createMediaStreamDestination();
+        audioCtx.createMediaStreamSource(new MediaStream(dispAudio)).connect(dest);
+        audioCtx.createMediaStreamSource(new MediaStream(micAudio)).connect(dest);
+        outTracks.push(...dest.stream.getAudioTracks());
+      } else if (dispAudio.length > 0) {
+        outTracks.push(...dispAudio);
+      } else if (micAudio.length > 0) {
+        outTracks.push(...micAudio);
+      }
+
+      const finalStream = new MediaStream(outTracks);
+      const mimeType = pickSupportedMimeType();
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(finalStream, { mimeType });
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = buildRecordingFilename();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        cleanupRecordingResources();
+        recState = 'idle';
+        elapsedSec = 0;
+        backdrop.style.visibility = 'visible';
+        renderAll();
+        showToast('Recording saved locally as WebM!');
+      };
+
+      // Handle user clicking browser's native "Stop sharing" button
+      displayStream.getVideoTracks()[0].addEventListener('ended', () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      });
+
+      mediaRecorder.start(250);
+      recState = 'recording';
+      elapsedSec = 0;
+      elapsedTimer = window.setInterval(() => {
+        if (recState === 'recording') {
+          elapsedSec += 1;
+          updateTimerLabels();
+        }
+      }, 1000);
+
+      backdrop.style.visibility = 'visible';
+      renderAll();
+    } catch (err) {
+      backdrop.style.visibility = 'visible';
+      cleanupRecordingResources();
+      recState = 'idle';
+      renderAll();
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.toLowerCase().includes('cancel') && !msg.toLowerCase().includes('denied')) {
+        showToast(msg, true);
+      } else {
+        showToast('Recording permission cancelled.');
+      }
+    }
+  }
+
+  function togglePauseResume() {
+    if (!mediaRecorder) return;
+    if (recState === 'recording' && mediaRecorder.state === 'recording') {
+      mediaRecorder.pause();
+      recState = 'paused';
+      renderAll();
+    } else if (recState === 'paused' && mediaRecorder.state === 'paused') {
+      mediaRecorder.resume();
+      recState = 'recording';
+      renderAll();
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    } else {
+      cleanupRecordingResources();
+      recState = 'idle';
+      renderAll();
+    }
+  }
+
+  function updateTimerLabels() {
+    const label = formatElapsed(elapsedSec);
+    const hubTime = hub.querySelector('.rec-timer');
+    if (hubTime) hubTime.textContent = label;
+    const miniTime = miniPill.querySelector('.mini-time');
+    if (miniTime) miniTime.textContent = label;
+  }
+
+  function renderMiniPill() {
+    miniPill.innerHTML = `
+      <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
+      <span class="mini-time">${formatElapsed(elapsedSec)}</span>
+      <button type="button" class="mini-pause" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
+        <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+      </button>
+      <button type="button" class="stop mini-stop" aria-label="Stop recording">
+        <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+      </button>
+    `;
+    miniPill.querySelector('.mini-pause')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePauseResume();
+    });
+    miniPill.querySelector('.mini-stop')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopRecording();
+    });
+    miniPill.onclick = () => setMinimized(false);
+  }
+
+  function renderModeBar() {
+    if (wheelMode === 'screenshot') {
+      backBtn.classList.add('hidden');
+      modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span>`;
+    } else {
+      backBtn.classList.remove('hidden');
+      modePill.innerHTML = `<span class="rec-dot"></span><span>Screen Record</span>`;
+    }
+  }
+
+  function renderWedges() {
+    svg.innerHTML = '';
+
+    // Subtle vertical divider separating Screenshot Tools (left) and Additional Tools (right)
+    const topLine = document.createElementNS(svgNS, 'line');
+    topLine.setAttribute('class', 'divider-line');
+    topLine.setAttribute('x1', String(CX));
+    topLine.setAttribute('y1', String(CY - R_OUTER - 4));
+    topLine.setAttribute('x2', String(CX));
+    topLine.setAttribute('y2', String(CY - R_INNER + 4));
+    const botLine = document.createElementNS(svgNS, 'line');
+    botLine.setAttribute('class', 'divider-line');
+    botLine.setAttribute('x1', String(CX));
+    botLine.setAttribute('y1', String(CY + R_INNER - 4));
+    botLine.setAttribute('x2', String(CX));
+    botLine.setAttribute('y2', String(CY + R_OUTER + 4));
+    svg.append(topLine, botLine);
+
+    const defs = wheelMode === 'screenshot' ? getScreenshotWedges() : getRecordWedges();
+    defs.forEach((def, idx) => {
+      const start = def.startDeg + GAP_DEG / 2;
+      const end = def.endDeg - GAP_DEG / 2;
+      const mid = (start + end) / 2;
+      const contentPos = polar((R_INNER + R_OUTER) / 2, mid);
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute(
+        'class',
+        `wedge${def.accentRed ? ' accent-red' : ''}${def.active ? ' active' : ''}`
+      );
+      g.setAttribute('role', 'button');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', def.ariaLabel);
+      g.style.animationDelay = `${idx * 22}ms`;
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('class', 'slice');
+      path.setAttribute('d', wedgePath(start, end));
+
+      const iconGroup = document.createElementNS(svgNS, 'g');
+      iconGroup.setAttribute('class', 'icon');
+      iconGroup.setAttribute(
+        'transform',
+        `translate(${(contentPos.x - 10).toFixed(1)}, ${(contentPos.y - 26).toFixed(1)}) scale(0.84)`
+      );
+      iconGroup.innerHTML = def.icon;
+
+      const titleEl = document.createElementNS(svgNS, 'text');
+      titleEl.setAttribute('class', 'title');
+      titleEl.setAttribute('x', contentPos.x.toFixed(1));
+      titleEl.setAttribute('y', (contentPos.y + 6).toFixed(1));
+      titleEl.textContent = def.title;
+
+      const subEl = document.createElementNS(svgNS, 'text');
+      subEl.setAttribute('class', 'sub');
+      subEl.setAttribute('x', contentPos.x.toFixed(1));
+      subEl.setAttribute('y', (contentPos.y + 20).toFixed(1));
+      subEl.textContent = def.sub;
+
+      g.append(path, iconGroup, titleEl, subEl);
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        def.onSelect();
+      });
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          def.onSelect();
+        }
+      });
+
+      svg.appendChild(g);
+    });
+  }
+
+  function renderHub() {
+    hub.dataset.state = hubState;
+
+    if (wheelMode === 'screenshot') {
+      const fmtButtonsHtml = FORMAT_LIST.map(
+        (fmt) =>
+          `<button type="button" class="fmt-btn${fmt === currentFormat ? ' active' : ''}" data-fmt="${fmt}" aria-pressed="${fmt === currentFormat}">${FORMAT_LABELS[fmt]}</button>`
+      ).join('');
+
+      hub.innerHTML = `
+        <div class="hub-brand">
+          <div class="hub-logo">S</div>
+          <div class="hub-title">Screenly</div>
+        </div>
+        <div class="fmt-grid" role="group" aria-label="Export format">
+          ${fmtButtonsHtml}
+        </div>
+        <div class="hub-row">
+          <button type="button" class="hub-chip${quickDownload ? ' active' : ''}" data-action="quick" aria-pressed="${quickDownload}">
+            ${quickDownload ? 'Instant' : 'Preview'}
+          </button>
+          <button type="button" class="hub-chip${captureDelay > 0 ? ' active' : ''}" data-action="timer" title="Capture timer delay">
+            ⏱ ${captureDelay}s
+          </button>
+        </div>
+        <div class="hub-row">
+          <button type="button" class="icon-btn" data-action="history" title="History" aria-label="Open capture history">
+            <svg viewBox="0 0 24 24">${ICONS.history}</svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="settings" title="Settings" aria-label="Open settings">
+            <svg viewBox="0 0 24 24">${ICONS.settings}</svg>
+          </button>
+        </div>
+        <div class="hub-status">${hubStatusText}</div>
+      `;
+
+      hub.querySelectorAll<HTMLButtonElement>('[data-fmt]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const fmt = btn.dataset.fmt as ExportFormat;
+          currentFormat = fmt;
+          savePrefs();
+          renderHub();
+        });
+      });
+
+      hub.querySelector('[data-action="quick"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickDownload = !quickDownload;
+        savePrefs();
+        renderHub();
+      });
+
+      hub.querySelector('[data-action="timer"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        captureDelay = captureDelay === 0 ? 3 : captureDelay === 3 ? 5 : 0;
+        renderHub();
+      });
+
+      hub.querySelector('[data-action="history"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        chrome.runtime.sendMessage({ type: 'OPEN_HISTORY' });
+        closeWheel();
+      });
+
+      hub.querySelector('[data-action="settings"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' });
+        closeWheel();
+      });
+      return;
+    }
+
+    // Screen Record Hub
+    if (recState === 'recording' || recState === 'paused') {
+      hub.innerHTML = `
+        <div class="rec-badge ${recState === 'paused' ? 'paused' : 'live'}">
+          <div class="rec-badge-inner"></div>
+        </div>
+        <div class="rec-sub">${recState === 'paused' ? 'Paused' : 'Recording'}</div>
+        <div class="rec-timer">${formatElapsed(elapsedSec)}</div>
+        <div class="hub-row">
+          <button type="button" class="rec-ctrl-btn" data-action="pause" aria-label="${recState === 'paused' ? 'Resume recording' : 'Pause recording'}" title="${recState === 'paused' ? 'Resume' : 'Pause'}">
+            <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+          </button>
+          <button type="button" class="rec-ctrl-btn stop" data-action="stop" aria-label="Stop recording" title="Stop & Save">
+            <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+          </button>
+          <button type="button" class="rec-ctrl-btn" data-action="minimize" aria-label="Minimize controls" title="Minimize">
+            <svg viewBox="0 0 24 24">${ICONS.minimize}</svg>
+          </button>
+        </div>
+      `;
+
+      hub.querySelector('[data-action="pause"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePauseResume();
+      });
+      hub.querySelector('[data-action="stop"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopRecording();
+      });
+      hub.querySelector('[data-action="minimize"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMinimized(true);
+      });
+      return;
+    }
+
+    const srcLabels: Record<RecordSource, string> = {
+      tab: 'Current Tab',
+      screen: 'Entire Screen',
+      window: 'App Window',
+      area: 'Selected Area',
+    };
+
+    hub.innerHTML = `
+      <div class="rec-badge">
+        <div class="rec-badge-inner"></div>
+      </div>
+      <div class="hub-title">Screen Record</div>
+      <div class="rec-sub">${srcLabels[recPrefs.source]}</div>
+      <div class="hub-row">
+        <button type="button" class="hub-chip active" data-action="rec-countdown" title="Recording countdown">
+          ⏱ ${recPrefs.countdown}s
+        </button>
+        <button type="button" class="hub-chip" data-action="rec-back" title="Back to screenshots">
+          ← Back
+        </button>
+      </div>
+      <button type="button" class="rec-start-btn" data-action="rec-start">
+        <span class="rec-start-dot"></span>
+        <span>Start Recording</span>
+      </button>
+    `;
+
+    hub.querySelector('[data-action="rec-countdown"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      recPrefs.countdown = recPrefs.countdown === 0 ? 3 : recPrefs.countdown === 3 ? 5 : 0;
+      saveRecPrefs();
+      renderHub();
+    });
+
+    hub.querySelector('[data-action="rec-back"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switchMode('screenshot');
+    });
+
+    hub.querySelector('[data-action="rec-start"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startRecording();
+    });
+  }
+
+  function renderAll() {
+    renderModeBar();
+    renderWedges();
+    renderHub();
+    renderMiniPill();
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      closeWheel();
+      if (wheelMode === 'record' && recState === 'idle') {
+        switchMode('screenshot');
+      } else {
+        closeWheel();
+      }
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      const focusables = Array.from(
+        shadow.querySelectorAll<HTMLElement>('.wedge, .hub button, .back-btn:not(.hidden)')
+      );
+      if (focusables.length === 0) return;
+      const idx = focusables.indexOf(shadow.activeElement as HTMLElement);
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const next = (idx + dir + focusables.length) % focusables.length;
+      e.preventDefault();
+      focusables[next].focus();
     }
   }
 
-  for (const { g, item } of wedgeGroups) {
-    g.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if (item.kind === 'format') {
-        currentFormat = item.format;
-        syncUI();
-        await chrome.storage.local.set({ defaultFormat: currentFormat });
-      } else if (item.kind === 'toggle') {
-        quickDownload = !quickDownload;
-        syncUI();
-        await chrome.storage.local.set({ quickDownload });
-      } else if (item.kind === 'capture') {
-        const mode = item.mode;
-        const waitSec = delaySeconds;
-        closeWheel(async () => {
-          if (waitSec > 0) {
-            const pillHost = document.createElement('div');
-            pillHost.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;';
-            const pillShadow = pillHost.attachShadow({ mode: 'closed' });
-            const pillStyle = document.createElement('style');
-            pillStyle.textContent = style.textContent;
-            const pill = document.createElement('div');
-            pill.className = 'countdown-pill';
-            pillShadow.append(pillStyle, pill);
-            document.documentElement.appendChild(pillHost);
-
-            for (let s = waitSec; s > 0; s--) {
-              pill.textContent = `Screenly: Capturing in ${s}s…`;
-              await new Promise((r) => setTimeout(r, 1000));
-            }
-            pillHost.remove();
-            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          }
-          chrome.runtime.sendMessage({
-            type: 'POPUP_CAPTURE',
-            mode,
-            format: currentFormat,
-            quickDownload,
-          });
-        });
-      }
-    });
-  }
-
-  hub.addEventListener('click', (e) => {
+  backBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    delaySeconds = delaySeconds === 0 ? 3 : delaySeconds === 3 ? 5 : 0;
-    syncUI();
+    if (recState === 'recording' || recState === 'paused') {
+      setMinimized(true);
+      return;
+    }
+    switchMode('screenshot');
   });
 
   backdrop.addEventListener('click', () => closeWheel());
+  wheelWrap.addEventListener('click', (e) => e.stopPropagation());
   window.addEventListener('keydown', onKeyDown, true);
 
-  wrap.append(svg, hub);
-  backdrop.appendChild(wrap);
-  shadow.append(style, backdrop);
+  wheelWrap.append(svg, hub);
+  backdrop.append(modeBar, wheelWrap);
+  shadow.append(style, backdrop, miniPill, toastEl);
   document.documentElement.appendChild(host);
 
-  chrome.storage.local.get(DEFAULT_PREFS).then((stored) => {
-    currentFormat = (stored.defaultFormat as ExportFormat) ?? 'png';
-    quickDownload = Boolean(stored.quickDownload);
-    syncUI();
-  });
+  renderAll();
+
+  chrome.storage.local
+    .get({ ...DEFAULT_PREFS, screenly_rec_prefs: DEFAULT_REC_PREFS })
+    .then((stored) => {
+      currentFormat = (stored.defaultFormat as ExportFormat) ?? 'png';
+      quickDownload = Boolean(stored.quickDownload);
+      if (stored.screenly_rec_prefs && typeof stored.screenly_rec_prefs === 'object') {
+        Object.assign(recPrefs, DEFAULT_REC_PREFS, stored.screenly_rec_prefs);
+      }
+      renderAll();
+    });
 })();

@@ -369,6 +369,58 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
         }
 
+        case 'ENTIRE_SCREEN_CAPTURED': {
+          const prefs = await getPreferences();
+          const dataUrl = String(message.dataUrl || '');
+          const width = Number(message.width || 0);
+          const height = Number(message.height || 0);
+          const format = (message.format as ExportFormat) ?? prefs.defaultFormat;
+          const quickDownload = Boolean(message.quickDownload);
+          if (!dataUrl || width <= 0 || height <= 0) {
+            throw new Error('Invalid screen capture data');
+          }
+          await finalizeCapture({
+            pngDataUrl: dataUrl,
+            width,
+            height,
+            mode: 'entire-screen',
+            sourceTitle: sender.tab?.title || 'entire-screen',
+            format,
+            quickDownload,
+            jpegQuality: prefs.jpegQuality,
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'OPEN_SETTINGS': {
+          await chrome.tabs.create({
+            url: chrome.runtime.getURL('src/settings/settings.html'),
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+
+        case 'OPEN_HISTORY': {
+          const stored = await chrome.storage.local.get({ screenly_history: [] });
+          const list = Array.isArray(stored.screenly_history)
+            ? (stored.screenly_history as PreviewPayload[])
+            : [];
+          if (list.length > 0) {
+            const latest = list[0];
+            await chrome.storage.session.set({ [`preview:${latest.id}`]: latest });
+            const url = chrome.runtime.getURL(
+              `src/preview/preview.html?id=${encodeURIComponent(latest.id)}&history=1`
+            );
+            await chrome.tabs.create({ url });
+          } else {
+            const url = chrome.runtime.getURL('src/preview/preview.html?history=1');
+            await chrome.tabs.create({ url });
+          }
+          sendResponse({ ok: true });
+          return;
+        }
+
         case 'SELECTION_COMPLETE': {
           const tabId = sender.tab?.id;
           const windowId = sender.tab?.windowId;
