@@ -14,6 +14,7 @@ export default defineConfig({
         welcome: resolve(__dirname, 'src/welcome/welcome.html'),
         settings: resolve(__dirname, 'src/settings/settings.html'),
         convert: resolve(__dirname, 'src/convert/convert.html'),
+        tools: resolve(__dirname, 'src/tools/tools.html'),
         offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
         background: resolve(__dirname, 'src/background/service-worker.ts'),
         'content-selection': resolve(__dirname, 'src/content/selection.ts'),

@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-type WheelMode = 'screenshot' | 'record' | 'convert';
+type WheelMode = 'screenshot' | 'record' | 'convert' | 'tools';
 type HubState = 'idle' | 'capturing' | 'processing' | 'saving';
 type RecordingState = 'idle' | 'countdown' | 'recording' | 'paused';
 
@@ -76,6 +76,14 @@ const ICONS = {
   media: `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><polygon points="10,8.5 16.5,12 10,15.5" fill="currentColor"/>`,
   upload: `<path d="M12 16V6m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   link: `<path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7L11.5 5.5M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+  ruler: `<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  font: `<polyline points="4 7 4 4 20 4 20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="20" x2="15" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  resize: `<polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="9 21 3 21 3 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="3" x2="14" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="21" x2="10" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  compress: `<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ocr: `<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9 9h6M12 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  blur: `<path d="M12 2.7 17.7 8.4a8 8 0 1 1-11.4 0Z" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
+  qr: `<rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="14" y="14" width="3" height="3" fill="currentColor"/><rect x="18" y="18" width="3" height="3" fill="currentColor"/>`,
+  guide: `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 8h8M8 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 
 function formatElapsed(totalSeconds: number): string {
@@ -1132,13 +1140,10 @@ function pickSupportedMimeType(): string {
         startDeg: 135,
         endDeg: 180,
         title: 'More Tools',
-        sub: 'Options & info',
+        sub: 'Utilities',
         icon: ICONS.moreTools,
-        ariaLabel: 'More Tools and Settings',
-        onSelect: () => {
-          chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' });
-          closeWheel();
-        },
+        ariaLabel: 'Switch to More Tools wheel',
+        onSelect: () => switchMode('tools'),
       },
     ];
   }
@@ -1313,6 +1318,221 @@ function pickSupportedMimeType(): string {
       remoteUrl: remoteUrl ?? '',
     });
     closeWheel();
+  }
+
+  function runRulerTool() {
+    closeWheel(() => {
+      const rHost = document.createElement('div');
+      rHost.id = 'screenly-ruler-root';
+      rHost.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;cursor:crosshair!important;';
+      const rs = rHost.attachShadow({ mode: 'closed' });
+      const st = document.createElement('style');
+      st.textContent = `
+        * { box-sizing: border-box; user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+        .layer { position: fixed; inset: 0; cursor: crosshair; }
+        .box { position: fixed; display: none; border: 1.5px solid #22d3ee; background: rgba(34,211,238,0.12); pointer-events: none; }
+        .label { position: fixed; display: none; padding: 4px 9px; border-radius: 999px; background: rgba(11,17,32,0.92); border: 1px solid #22d3ee; color: #f8fafc; font: 700 11.5px/1 ui-monospace, monospace; pointer-events: none; white-space: nowrap; }
+        .bar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: rgba(11,17,32,0.9); backdrop-filter: blur(18px); border: 1px solid rgba(34,211,238,0.55); color: #f8fafc; font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+        .bar button { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .bar button:hover { background: rgba(34,211,238,0.25); }
+      `;
+      const layer = document.createElement('div');
+      layer.className = 'layer';
+      const box = document.createElement('div');
+      box.className = 'box';
+      const label = document.createElement('div');
+      label.className = 'label';
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.innerHTML = `<span id="r-info">Ruler: Drag to measure or hover element (CSS px)</span><button id="r-copy" type="button">Copy</button><button id="r-clear" type="button">Clear</button><button id="r-exit" type="button">Exit</button>`;
+      rs.append(st, layer, box, label, bar);
+      document.documentElement.appendChild(rHost);
+
+      let dragging = false;
+      let sx = 0;
+      let sy = 0;
+      let lastText = '';
+      const infoEl = bar.querySelector('#r-info') as HTMLSpanElement;
+
+      const cleanup = () => {
+        window.removeEventListener('keydown', onEsc, true);
+        window.removeEventListener('mousemove', onMove, true);
+        window.removeEventListener('mouseup', onUp, true);
+        rHost.remove();
+      };
+      const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); cleanup(); } };
+      const onMove = (e: MouseEvent) => {
+        if (!dragging) {
+          rHost.style.pointerEvents = 'none';
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          rHost.style.pointerEvents = 'auto';
+          if (el) {
+            const r = el.getBoundingClientRect();
+            box.style.display = 'block';
+            box.style.left = `${r.left}px`;
+            box.style.top = `${r.top}px`;
+            box.style.width = `${r.width}px`;
+            box.style.height = `${r.height}px`;
+            lastText = `${Math.round(r.width)} × ${Math.round(r.height)} px`;
+            label.style.display = 'block';
+            label.textContent = `${lastText} (${el.tagName.toLowerCase()})`;
+            label.style.left = `${Math.min(window.innerWidth - 150, Math.max(8, r.left))}px`;
+            label.style.top = `${Math.max(58, r.top - 26)}px`;
+          }
+          return;
+        }
+        const x = Math.min(sx, e.clientX);
+        const y = Math.min(sy, e.clientY);
+        const w = Math.abs(e.clientX - sx);
+        const h = Math.abs(e.clientY - sy);
+        const dist = Math.round(Math.hypot(w, h));
+        box.style.display = 'block';
+        box.style.left = `${x}px`;
+        box.style.top = `${y}px`;
+        box.style.width = `${w}px`;
+        box.style.height = `${h}px`;
+        lastText = `${Math.round(w)} × ${Math.round(h)} px (diag ${dist}px)`;
+        label.style.display = 'block';
+        label.textContent = lastText;
+        label.style.left = `${Math.min(window.innerWidth - 180, Math.max(8, x))}px`;
+        label.style.top = `${Math.max(58, y - 26)}px`;
+        infoEl.textContent = lastText;
+      };
+      const onUp = () => { dragging = false; };
+      layer.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        sx = e.clientX;
+        sy = e.clientY;
+      });
+      bar.querySelector('#r-copy')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (lastText) navigator.clipboard.writeText(lastText).catch(() => {});
+        infoEl.textContent = `Copied: ${lastText}`;
+      });
+      bar.querySelector('#r-clear')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        box.style.display = 'none';
+        label.style.display = 'none';
+        infoEl.textContent = 'Ruler: Drag to measure or hover element (CSS px)';
+      });
+      bar.querySelector('#r-exit')?.addEventListener('click', (e) => { e.stopPropagation(); cleanup(); });
+      window.addEventListener('mousemove', onMove, true);
+      window.addEventListener('mouseup', onUp, true);
+      window.addEventListener('keydown', onEsc, true);
+    });
+  }
+
+  function runFontInspector() {
+    closeWheel(() => {
+      const fHost = document.createElement('div');
+      fHost.id = 'screenly-font-root';
+      fHost.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;';
+      const fs = fHost.attachShadow({ mode: 'closed' });
+      const st = document.createElement('style');
+      st.textContent = `
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        .hl { position: fixed; border: 1.5px solid #a855f7; background: rgba(168,85,247,0.1); pointer-events: none; border-radius: 4px; }
+        .card { position: fixed; width: 270px; padding: 12px 14px; border-radius: 14px; background: rgba(11,17,32,0.92); backdrop-filter: blur(20px); border: 1px solid rgba(168,85,247,0.55); color: #f8fafc; font-size: 11.5px; box-shadow: 0 14px 36px rgba(0,0,0,0.5); pointer-events: auto; }
+        .card h4 { margin: 0 0 8px; font-size: 12.5px; color: #d8b4fe; display: flex; justify-content: space-between; align-items: center; }
+        .row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+        .row span:first-child { color: #94a3b8; }
+        .row span:last-child { font-weight: 600; text-align: right; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .acts { display: flex; gap: 6px; margin-top: 10px; }
+        .acts button { flex: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .acts button:hover { background: rgba(168,85,247,0.28); }
+      `;
+      const hl = document.createElement('div');
+      hl.className = 'hl';
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.left = '20px';
+      card.style.top = '20px';
+      card.innerHTML = `<h4><span>Font Inspector</span><span id="f-pin">Hovering</span></h4><div id="f-body">Hover any text element on the page…</div><div class="acts"><button id="f-copy" type="button">Copy CSS</button><button id="f-exit" type="button">Exit</button></div>`;
+      fs.append(st, hl, card);
+      document.documentElement.appendChild(fHost);
+
+      let pinned = false;
+      let lastCss = '';
+      const fBody = card.querySelector('#f-body') as HTMLDivElement;
+      const fPin = card.querySelector('#f-pin') as HTMLSpanElement;
+
+      const cleanup = () => {
+        window.removeEventListener('mousemove', onMove, true);
+        window.removeEventListener('click', onClick, true);
+        window.removeEventListener('keydown', onEsc, true);
+        fHost.remove();
+      };
+      const inspectEl = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        hl.style.left = `${r.left}px`;
+        hl.style.top = `${r.top}px`;
+        hl.style.width = `${r.width}px`;
+        hl.style.height = `${r.height}px`;
+        lastCss = `font-family: ${cs.fontFamily};\nfont-size: ${cs.fontSize};\nfont-weight: ${cs.fontWeight};\nline-height: ${cs.lineHeight};\nletter-spacing: ${cs.letterSpacing};\ncolor: ${cs.color};\ntext-align: ${cs.textAlign};\nfont-style: ${cs.fontStyle};`;
+        fBody.innerHTML = `
+          <div class="row"><span>Family</span><span title="${cs.fontFamily}">${cs.fontFamily.split(',')[0]}</span></div>
+          <div class="row"><span>Size / Weight</span><span>${cs.fontSize} / ${cs.fontWeight}</span></div>
+          <div class="row"><span>Line / Tracking</span><span>${cs.lineHeight} / ${cs.letterSpacing}</span></div>
+          <div class="row"><span>Color</span><span>${cs.color}</span></div>
+          <div class="row"><span>Align / Style</span><span>${cs.textAlign} / ${cs.fontStyle}</span></div>
+          <div class="row"><span>Box</span><span>${Math.round(r.width)} × ${Math.round(r.height)} px</span></div>
+        `;
+      };
+      const onMove = (e: MouseEvent) => {
+        if (pinned) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (el && el !== fHost) {
+          inspectEl(el);
+          const lx = e.clientX + 290 > window.innerWidth ? e.clientX - 286 : e.clientX + 18;
+          const ly = e.clientY + 210 > window.innerHeight ? e.clientY - 200 : e.clientY + 18;
+          card.style.left = `${Math.max(10, lx)}px`;
+          card.style.top = `${Math.max(10, ly)}px`;
+        }
+      };
+      const onClick = (e: MouseEvent) => {
+        const path = e.composedPath();
+        if (path.includes(card)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        pinned = !pinned;
+        fPin.textContent = pinned ? 'Pinned' : 'Hovering';
+      };
+      const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); cleanup(); } };
+      card.querySelector('#f-copy')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (lastCss) navigator.clipboard.writeText(lastCss).catch(() => {});
+        fPin.textContent = 'Copied CSS!';
+      });
+      card.querySelector('#f-exit')?.addEventListener('click', (e) => { e.stopPropagation(); cleanup(); });
+      window.addEventListener('mousemove', onMove, true);
+      window.addEventListener('click', onClick, true);
+      window.addEventListener('keydown', onEsc, true);
+    });
+  }
+
+  function getMoreToolsWedges(): WedgeDef[] {
+    const openTool = (tool: string) => {
+      chrome.runtime.sendMessage({
+        type: 'OPEN_TOOL',
+        tool,
+        pageUrl: window.location.href,
+      });
+      closeWheel();
+    };
+    return [
+      // Left half (top to bottom)
+      { id: 'mt-ruler', startDeg: 315, endDeg: 360, title: 'Ruler & Measure', sub: 'Measure pixels', icon: ICONS.ruler, ariaLabel: 'Ruler and Measure', onSelect: () => runRulerTool() },
+      { id: 'mt-font', startDeg: 270, endDeg: 315, title: 'Font Inspector', sub: 'Identify type', icon: ICONS.font, ariaLabel: 'Font Inspector', onSelect: () => runFontInspector() },
+      { id: 'mt-resize', startDeg: 225, endDeg: 270, title: 'Image Resize', sub: 'Change size', icon: ICONS.resize, ariaLabel: 'Image Resize', onSelect: () => openTool('resize') },
+      { id: 'mt-compress', startDeg: 180, endDeg: 225, title: 'Image Compress', sub: 'Reduce size', icon: ICONS.compress, ariaLabel: 'Image Compress', onSelect: () => openTool('compress') },
+      // Right half (top to bottom)
+      { id: 'mt-ocr', startDeg: 0, endDeg: 45, title: 'OCR', sub: 'Extract text', icon: ICONS.ocr, ariaLabel: 'OCR Text Extractor', onSelect: () => openTool('ocr') },
+      { id: 'mt-redact', startDeg: 45, endDeg: 90, title: 'Blur & Redact', sub: 'Hide private', icon: ICONS.blur, ariaLabel: 'Blur and Redact', onSelect: () => openTool('redact') },
+      { id: 'mt-qr', startDeg: 90, endDeg: 135, title: 'QR Code', sub: 'Create or scan', icon: ICONS.qr, ariaLabel: 'QR Code Generator and Scanner', onSelect: () => openTool('qr') },
+      { id: 'mt-guide', startDeg: 135, endDeg: 180, title: 'Visual Guide', sub: 'Step-by-step', icon: ICONS.guide, ariaLabel: 'Visual Guide Builder', onSelect: () => openTool('guide') },
+    ];
   }
 
   function getConvertWedges(): WedgeDef[] {
@@ -2115,6 +2335,9 @@ function pickSupportedMimeType(): string {
     } else if (wheelMode === 'convert') {
       backBtn.classList.remove('hidden');
       modePill.innerHTML = `<span class="mode-icon" style="color:#c084fc"><svg viewBox="0 0 24 24">${ICONS.convert}</svg></span><span>Convert — Universal</span>`;
+    } else if (wheelMode === 'tools') {
+      backBtn.classList.remove('hidden');
+      modePill.innerHTML = `<span class="mode-icon" style="color:#38bdf8"><svg viewBox="0 0 24 24">${ICONS.moreTools}</svg></span><span>More Tools</span>`;
     } else {
       backBtn.classList.remove('hidden');
       modePill.innerHTML = `<span class="rec-dot"></span><span>Screen Record</span>`;
@@ -2146,7 +2369,9 @@ function pickSupportedMimeType(): string {
         ? getScreenshotWedges()
         : wheelMode === 'convert'
           ? getConvertWedges()
-          : getRecordWedges();
+          : wheelMode === 'tools'
+            ? getMoreToolsWedges()
+            : getRecordWedges();
     defs.forEach((def, idx) => {
       const start = def.startDeg + GAP_DEG / 2;
       const end = def.endDeg - GAP_DEG / 2;
@@ -2273,6 +2498,22 @@ function pickSupportedMimeType(): string {
         e.stopPropagation();
         chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' });
         closeWheel();
+      });
+      return;
+    }
+
+    if (wheelMode === 'tools') {
+      hub.innerHTML = `
+        <div class="hub-logo" style="background:linear-gradient(135deg,#38bdf8,#a855f7);color:#fff;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+        </div>
+        <div class="hub-title">More Tools</div>
+        <div class="rec-sub" style="font-size:9.5px;max-width:130px;">Everyday tools, all in one place.</div>
+        <button type="button" class="hub-chip active" data-action="tools-back">← Back to Main</button>
+      `;
+      hub.querySelector('[data-action="tools-back"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchMode('screenshot');
       });
       return;
     }
@@ -2409,7 +2650,7 @@ function pickSupportedMimeType(): string {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if ((wheelMode === 'record' || wheelMode === 'convert') && recState === 'idle') {
+      if ((wheelMode === 'record' || wheelMode === 'convert' || wheelMode === 'tools') && recState === 'idle') {
         switchMode('screenshot');
       } else {
         closeWheel();
