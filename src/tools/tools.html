@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenly Tools</title>
+    <link rel="stylesheet" href="./tools.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="eyebrow">SCREENLY · LOCAL TOOLS</div>
+        <h1 id="title">Image tool</h1>
+        <p id="description">Use Screenly's local image workspace for editing and export.</p>
+      </header>
+      <section class="card">
+        <label for="url">Optional image URL</label>
+        <div class="row"><input id="url" type="url" placeholder="https://example.com/image.png" /><button id="open">Open in workspace</button></div>
+        <p class="note">The image is fetched for this one-time local operation and is not uploaded to Screenly.</p>
+      </section>
+      <section class="card links">
+        <a href="../preview/preview.html?tool=blur">Open the local editor</a>
+        <a href="../convert/convert.html?category=images">Open image conversion</a>
+        <a href="../settings/settings.html">Settings &amp; privacy</a>
+      </section>
+    </main>
+    <script type="module" src="./tools.ts"></script>
+  </body>
+</html>

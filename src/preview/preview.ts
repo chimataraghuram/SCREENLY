@@ -1108,6 +1108,7 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
   const showHistory = params.get('history') === '1';
+  const startTool = params.get('tool') as EditorTool | null;
 
   if (id) {
     const key = `preview:${id}`;
@@ -1118,7 +1119,11 @@ async function init() {
     }
   }
 
-  renderPropertiesPanel();
+  if (startTool) {
+    setTool(startTool);
+  } else {
+    renderPropertiesPanel();
+  }
   if (showHistory) await openHistoryDrawer();
 }
 

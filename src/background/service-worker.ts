@@ -458,6 +458,33 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
 
+        case 'OPEN_TOOL': {
+          const tool = typeof message.tool === 'string' ? message.tool : 'qr';
+          const pageUrl = typeof message.pageUrl === 'string' ? message.pageUrl : '';
+          if (tool === 'redact') {
+            const stored = await chrome.storage.local.get({ screenly_history: [] });
+            const list = Array.isArray(stored.screenly_history) ? stored.screenly_history : [];
+            const qs = new URLSearchParams({ tool: 'blur' });
+            if (list.length > 0) {
+              const latest = list[0];
+              await chrome.storage.session.set({ [`preview:${latest.id}`]: latest });
+              qs.set('id', latest.id);
+            }
+            await chrome.tabs.create({
+              url: chrome.runtime.getURL(`src/preview/preview.html?${qs.toString()}`),
+            });
+            sendResponse({ ok: true });
+            return;
+          }
+          const qs = new URLSearchParams({ tool });
+          if (pageUrl) qs.set('url', pageUrl);
+          await chrome.tabs.create({
+            url: chrome.runtime.getURL(`src/tools/tools.html?${qs.toString()}`),
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+
         case 'OPEN_CONVERT_WORKSPACE': {
           const category = typeof message.category === 'string' ? message.category : 'images';
           const remoteUrl = typeof message.remoteUrl === 'string' ? message.remoteUrl : '';
