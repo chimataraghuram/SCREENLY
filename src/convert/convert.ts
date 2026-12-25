@@ -356,6 +356,11 @@ function renderSettings() {
           ? `<p class="muted">Reorder PDFs on the left before merging.</p>`
           : ''
       }
+      ${
+        selectedOutput.id === 'pdf-compress'
+          ? `<p class="muted">Re-saves your PDF locally with compressed object streams to reduce clutter.</p>`
+          : ''
+      }
     `;
     formatSettingsEl.querySelector('#opt-range')?.addEventListener('change', (e) => {
       pdfSettings.pageRange = (e.target as HTMLInputElement).value;
