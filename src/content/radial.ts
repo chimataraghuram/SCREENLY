@@ -195,16 +195,21 @@ function pickSupportedMimeType(): string {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.64);
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.86)) padding-box,
+        linear-gradient(90deg, rgba(56, 189, 248, 0.95), rgba(129, 140, 248, 0.85)) border-box;
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid var(--accent-border);
+      border: 1.5px solid transparent;
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--accent-glow);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.45),
+        -6px 0 22px rgba(56, 189, 248, 0.28),
+        6px 0 22px rgba(129, 140, 248, 0.24);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .backdrop[data-mode="record"] .mode-pill {
@@ -470,11 +475,13 @@ function pickSupportedMimeType(): string {
       min-height: 162px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: var(--glass-hub);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(30, 41, 68, 0.92), rgba(10, 15, 30, 0.94)) padding-box,
+        linear-gradient(135deg, rgba(56, 189, 248, 0.95), rgba(129, 140, 248, 0.78), rgba(34, 211, 238, 0.92)) border-box;
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1.5px solid rgba(56, 189, 248, 0.72);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.34), 0 0 54px rgba(99, 102, 241, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      border: 1.5px solid transparent;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.56), 0 0 28px rgba(56, 189, 248, 0.34), 0 0 54px rgba(129, 140, 248, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.24);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -505,9 +512,9 @@ function pickSupportedMimeType(): string {
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #ffffff;
-      font: 800 13px/1 system-ui, sans-serif;
+      background: linear-gradient(135deg, #22d3ee, #60a5fa 50%, #a78bfa);
+      color: #0b1120;
+      font: 800 13.5px/1 system-ui, sans-serif;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -545,9 +552,9 @@ function pickSupportedMimeType(): string {
       background: rgba(255, 255, 255, 0.1);
     }
     .fmt-btn.active {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      background: linear-gradient(90deg, #22d3ee, #6366f1);
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.48);
     }
     .fmt-btn:focus-visible,
     .hub-chip:focus-visible,
@@ -919,16 +926,36 @@ function pickSupportedMimeType(): string {
   }
 
   function wedgePath(startDeg: number, endDeg: number): string {
-    const p1 = polar(R_OUTER, startDeg);
-    const p2 = polar(R_OUTER, endDeg);
-    const p3 = polar(R_INNER, endDeg);
-    const p4 = polar(R_INNER, startDeg);
-    const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+    const cornerR = 10;
+    const dOut = (cornerR / R_OUTER) * (180 / Math.PI);
+    const dIn = (cornerR / R_INNER) * (180 / Math.PI);
+
+    const oStart = polar(R_OUTER, startDeg + dOut);
+    const oEnd = polar(R_OUTER, endDeg - dOut);
+    const oStartRad = polar(R_OUTER - cornerR, startDeg);
+    const oEndRad = polar(R_OUTER - cornerR, endDeg);
+
+    const iEndRad = polar(R_INNER + cornerR, endDeg);
+    const iStartRad = polar(R_INNER + cornerR, startDeg);
+    const iEnd = polar(R_INNER, endDeg - dIn);
+    const iStart = polar(R_INNER, startDeg + dIn);
+
+    const c1 = polar(R_OUTER, startDeg);
+    const c2 = polar(R_OUTER, endDeg);
+    const c3 = polar(R_INNER, endDeg);
+    const c4 = polar(R_INNER, startDeg);
+
+    const largeArc = endDeg - startDeg - dOut * 2 > 180 ? 1 : 0;
     return [
-      `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-      `A ${R_OUTER} ${R_OUTER} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
-      `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-      `A ${R_INNER} ${R_INNER} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+      `M ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
+      `A ${R_OUTER} ${R_OUTER} 0 ${largeArc} 1 ${oEnd.x.toFixed(2)} ${oEnd.y.toFixed(2)}`,
+      `Q ${c2.x.toFixed(2)} ${c2.y.toFixed(2)} ${oEndRad.x.toFixed(2)} ${oEndRad.y.toFixed(2)}`,
+      `L ${iEndRad.x.toFixed(2)} ${iEndRad.y.toFixed(2)}`,
+      `Q ${c3.x.toFixed(2)} ${c3.y.toFixed(2)} ${iEnd.x.toFixed(2)} ${iEnd.y.toFixed(2)}`,
+      `A ${R_INNER} ${R_INNER} 0 ${largeArc} 0 ${iStart.x.toFixed(2)} ${iStart.y.toFixed(2)}`,
+      `Q ${c4.x.toFixed(2)} ${c4.y.toFixed(2)} ${iStartRad.x.toFixed(2)} ${iStartRad.y.toFixed(2)}`,
+      `L ${oStartRad.x.toFixed(2)} ${oStartRad.y.toFixed(2)}`,
+      `Q ${c1.x.toFixed(2)} ${c1.y.toFixed(2)} ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
       'Z',
     ].join(' ');
   }
