@@ -1058,41 +1058,146 @@ function pickSupportedMimeType(): string {
       border-color: var(--rec-border);
     }
 
+    .rec-glow-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2147483645;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 3px rgba(244, 63, 94, 0.78),
+        inset 0 0 32px rgba(244, 63, 94, 0.34);
+      animation: recFramePulse 2.2s ease-in-out infinite;
+    }
+    .rec-glow-frame.paused {
+      box-shadow:
+        inset 0 0 0 3px rgba(245, 158, 11, 0.65),
+        inset 0 0 24px rgba(245, 158, 11, 0.2);
+      animation: none;
+    }
+    @keyframes recFramePulse {
+      0%, 100% { box-shadow: inset 0 0 0 3px rgba(244, 63, 94, 0.78), inset 0 0 32px rgba(244, 63, 94, 0.34); }
+      50% { box-shadow: inset 0 0 0 3px rgba(251, 113, 133, 0.95), inset 0 0 46px rgba(244, 63, 94, 0.48); }
+    }
+
     .mini-rec-pill {
       position: fixed;
       bottom: 20px;
-      right: 20px;
+      left: 50%;
+      transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 12px 8px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       pointer-events: auto;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--rec-border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 18px var(--rec-glow);
-      color: #fff;
-      font: 700 12.5px/1 ui-monospace, SFMono-Regular, monospace;
-      cursor: pointer;
+      background: rgba(15, 19, 28, 0.94);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(244, 63, 94, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font: 600 12.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      z-index: 2147483647;
+    }
+    .mini-grip {
+      display: grid;
+      grid-template-columns: repeat(2, 3px);
+      gap: 3px;
+      opacity: 0.4;
+      cursor: grab;
+      padding: 2px;
+    }
+    .mini-grip span {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .mini-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font: 700 10.5px/1 system-ui, sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .mini-rec-badge.paused {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .mini-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .mini-eq {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
+    .mini-eq span {
+      width: 2px;
+      height: 6px;
+      border-radius: 99px;
+      background: #94a3b8;
+      animation: eqBounce 1.1s ease-in-out infinite;
+    }
+    .mini-eq span:nth-child(2) { height: 12px; animation-delay: 0.15s; }
+    .mini-eq span:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+    .mini-eq span:nth-child(4) { height: 10px; animation-delay: 0.45s; }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.1); }
     }
     .mini-rec-pill button {
       border: 0;
-      width: 24px;
-      height: 24px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
       display: grid;
       place-items: center;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .mini-rec-pill button:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transform: scale(1.06);
+    }
+    .mini-rec-pill button.active-opt {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.16);
+    }
+    .mini-rec-pill button.pause-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
     .mini-rec-pill button.stop {
-      background: var(--rec);
+      width: 32px;
+      height: 32px;
+      background: #f43f5e;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+    }
+    .mini-rec-pill button.stop:hover {
+      background: #e11d48;
     }
     .mini-rec-pill button svg {
-      width: 12px;
-      height: 12px;
+      width: 15px;
+      height: 15px;
     }
 
     .webcam-pip {
@@ -2685,17 +2790,132 @@ function pickSupportedMimeType(): string {
     if (miniTime) miniTime.textContent = label;
   }
 
+  const recGlowFrame = document.createElement('div');
+  recGlowFrame.className = 'rec-glow-frame hidden';
+  shadow.appendChild(recGlowFrame);
+
+  let miniDockCollapsed = false;
+  let miniDockPinned = true;
+
   function renderMiniPill() {
-    miniPill.innerHTML = `
-      <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
-      <span class="mini-time">${formatElapsed(elapsedSec)}</span>
-      <button type="button" class="mini-pause" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
-        <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
-      </button>
-      <button type="button" class="stop mini-stop" aria-label="Stop recording">
-        <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
-      </button>
-    `;
+    const isLive = recState === 'recording' || recState === 'paused';
+    recGlowFrame.classList.toggle('hidden', !isLive);
+    recGlowFrame.classList.toggle('paused', recState === 'paused');
+
+    const pinIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+    const collapseIcon = miniDockCollapsed
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+    if (miniDockCollapsed) {
+      miniPill.innerHTML = `
+        <span class="mini-rec-badge${recState === 'paused' ? ' paused' : ''}">
+          <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
+          <span class="mini-time">${formatElapsed(elapsedSec)}</span>
+        </span>
+        <button type="button" class="pause-btn mini-pause" title="${recState === 'paused' ? 'Resume' : 'Pause'}" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
+          <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+        </button>
+        <button type="button" class="stop mini-stop" title="Stop recording" aria-label="Stop recording">
+          <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+        </button>
+        <button type="button" class="mini-collapse" title="Expand controls" aria-label="Expand controls">
+          ${collapseIcon}
+        </button>
+      `;
+    } else {
+      miniPill.innerHTML = `
+        <div class="mini-grip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="mini-rec-badge${recState === 'paused' ? ' paused' : ''}">
+          <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
+          <span>${recState === 'paused' ? 'PAUSED' : 'REC'}</span>
+        </span>
+        <span class="mini-time">${formatElapsed(elapsedSec)}</span>
+        <div class="mini-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-mic${recPrefs.microphone ? ' active-opt' : ''}" title="${recPrefs.microphone ? 'Mute microphone' : 'Unmute microphone'}" aria-label="Toggle microphone">
+          <svg viewBox="0 0 24 24">${ICONS.mic}</svg>
+        </button>
+        <button type="button" class="mini-cam${recPrefs.webcam ? ' active-opt' : ''}" title="${recPrefs.webcam ? 'Hide webcam' : 'Show webcam'}" aria-label="Toggle webcam">
+          <svg viewBox="0 0 24 24">${ICONS.record}</svg>
+        </button>
+        <button type="button" class="mini-audio${recPrefs.tabAudio ? ' active-opt' : ''}" title="${recPrefs.tabAudio ? 'Mute tab audio' : 'Unmute tab audio'}" aria-label="Toggle tab audio">
+          <svg viewBox="0 0 24 24">${ICONS.tabAudio}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-snap" title="Take screenshot snapshot" aria-label="Take screenshot">
+          <svg viewBox="0 0 24 24">${ICONS.camera}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="pause-btn mini-pause" title="${recState === 'paused' ? 'Resume' : 'Pause'}" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
+          <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+        </button>
+        <button type="button" class="stop mini-stop" title="Stop recording" aria-label="Stop recording">
+          <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-pin${miniDockPinned ? ' active-opt' : ''}" title="${miniDockPinned ? 'Unpin toolbar' : 'Pin toolbar'}" aria-label="Pin toolbar">
+          ${pinIcon}
+        </button>
+        <button type="button" class="mini-collapse" title="Collapse toolbar" aria-label="Collapse toolbar">
+          ${collapseIcon}
+        </button>
+        <button type="button" class="mini-settings" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24">${ICONS.settings}</svg>
+        </button>
+      `;
+    }
+
+    miniPill.querySelector('.mini-mic')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      recPrefs.microphone = !recPrefs.microphone;
+      if (micStream) {
+        micStream.getAudioTracks().forEach((t) => {
+          t.enabled = recPrefs.microphone;
+        });
+      }
+      saveRecPrefs();
+      showToast(recPrefs.microphone ? 'Microphone unmuted' : 'Microphone muted');
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-cam')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      recPrefs.webcam = !recPrefs.webcam;
+      if (webcamPipEl) {
+        webcamPipEl.style.display = recPrefs.webcam ? '' : 'none';
+      }
+      saveRecPrefs();
+      showToast(recPrefs.webcam ? 'Webcam visible' : 'Webcam hidden');
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-audio')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      recPrefs.tabAudio = !recPrefs.tabAudio;
+      if (displayStream) {
+        displayStream.getAudioTracks().forEach((t) => {
+          t.enabled = recPrefs.tabAudio;
+        });
+      }
+      saveRecPrefs();
+      showToast(recPrefs.tabAudio ? 'Tab audio unmuted' : 'Tab audio muted');
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-snap')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      miniPill.style.visibility = 'hidden';
+      recGlowFrame.style.visibility = 'hidden';
+      await new Promise((r) => window.setTimeout(r, 90));
+      chrome.runtime.sendMessage({
+        type: 'POPUP_CAPTURE',
+        mode: 'visible',
+        format: currentFormat,
+        quickDownload,
+      });
+      window.setTimeout(() => {
+        miniPill.style.visibility = '';
+        recGlowFrame.style.visibility = '';
+      }, 220);
+    });
     miniPill.querySelector('.mini-pause')?.addEventListener('click', (e) => {
       e.stopPropagation();
       togglePauseResume();
@@ -2704,7 +2924,21 @@ function pickSupportedMimeType(): string {
       e.stopPropagation();
       stopRecording();
     });
-    miniPill.onclick = () => setMinimized(false);
+    miniPill.querySelector('.mini-pin')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniDockPinned = !miniDockPinned;
+      showToast(miniDockPinned ? 'Toolbar pinned' : 'Toolbar unpinned');
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-collapse')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniDockCollapsed = !miniDockCollapsed;
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-settings')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS' });
+    });
   }
 
   function renderModeBar() {
