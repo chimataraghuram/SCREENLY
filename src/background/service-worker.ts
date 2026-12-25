@@ -401,6 +401,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
 
+        case 'OPEN_CONVERT_WORKSPACE': {
+          const category = typeof message.category === 'string' ? message.category : 'images';
+          const remoteUrl = typeof message.remoteUrl === 'string' ? message.remoteUrl : '';
+          const stagedFiles = Array.isArray(message.stagedFiles) ? message.stagedFiles : [];
+          const id = crypto.randomUUID();
+          if (stagedFiles.length > 0 || remoteUrl) {
+            await chrome.storage.session.set({
+              [`convert:${id}`]: { category, remoteUrl, stagedFiles },
+            });
+          }
+          const qs = new URLSearchParams({ category });
+          if (stagedFiles.length > 0 || remoteUrl) {
+            qs.set('job', id);
+          }
+          await chrome.tabs.create({
+            url: chrome.runtime.getURL(`src/convert/convert.html?${qs.toString()}`),
+          });
+          sendResponse({ ok: true });
+          return;
+        }
+
         case 'OPEN_HISTORY': {
           const stored = await chrome.storage.local.get({ screenly_history: [] });
           const list = Array.isArray(stored.screenly_history)

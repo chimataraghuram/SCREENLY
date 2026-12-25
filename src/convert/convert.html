@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenly — Universal File Converter</title>
+    <link rel="stylesheet" href="./convert.css" />
+  </head>
+  <body>
+    <header class="topbar-wrap">
+      <div class="topbar-pill">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div>
+            <h1>Screenly Converter</h1>
+            <p class="sub">100% Local · Free · No Tracking</p>
+          </div>
+        </div>
+
+        <nav id="category-tabs" class="cat-tabs" aria-label="Conversion categories"></nav>
+
+        <div class="top-right">
+          <button id="theme-btn" class="btn pill secondary" type="button" title="Toggle theme">◐</button>
+          <button id="settings-btn" class="btn pill secondary" type="button" title="Settings">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel drop-panel">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload or drop files">
+          <input id="file-input" type="file" multiple class="hidden" />
+          <div class="dz-icon">⬆</div>
+          <h2>Drop files here, paste an image, or click to upload</h2>
+          <p class="muted">Auto-detects file type by MIME, extension &amp; binary signature. Processed locally in your browser.</p>
+          <div class="dz-actions">
+            <button id="upload-btn" class="btn primary" type="button">Upload Files</button>
+            <button id="url-btn" class="btn secondary" type="button">Import from URL</button>
+          </div>
+          <div id="url-row" class="url-row hidden">
+            <input id="url-input" class="input" type="url" placeholder="https://example.com/file.png (network request required)" />
+            <button id="url-fetch-btn" class="btn primary" type="button">Fetch</button>
+          </div>
+        </div>
+
+        <div id="file-list-wrap" class="file-list-wrap hidden">
+          <div class="section-head">
+            <h3>Selected Files (<span id="file-count">0</span>)</h3>
+            <div class="head-actions">
+              <button id="add-more-btn" class="btn pill secondary" type="button">+ Add More</button>
+              <button id="clear-files-btn" class="btn pill secondary" type="button">Clear All</button>
+            </div>
+          </div>
+          <div id="file-list" class="file-list"></div>
+        </div>
+      </section>
+
+      <aside class="panel controls-panel">
+        <div class="card-block">
+          <div class="section-head">
+            <h3>Convert To</h3>
+            <span id="detected-badge" class="badge">No file</span>
+          </div>
+          <div id="output-grid" class="output-grid"></div>
+          <p id="engine-note" class="muted note"></p>
+        </div>
+
+        <div id="settings-block" class="card-block">
+          <h3>Options</h3>
+          <div id="format-settings" class="settings-fields"></div>
+        </div>
+
+        <div id="progress-block" class="card-block hidden">
+          <div class="section-head">
+            <span id="progress-label">Converting…</span>
+            <button id="cancel-btn" class="btn pill secondary" type="button">Cancel</button>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button id="convert-btn" class="btn primary large" type="button" disabled>Convert Now</button>
+        </div>
+
+        <div id="results-block" class="card-block hidden">
+          <div class="section-head">
+            <h3>Converted Outputs</h3>
+            <button id="zip-btn" class="btn pill primary hidden" type="button">Download ZIP</button>
+          </div>
+          <div id="results-list" class="results-list"></div>
+          <button id="reset-btn" class="btn secondary" type="button">Convert Another File</button>
+        </div>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./convert.ts"></script>
+  </body>
+</html>

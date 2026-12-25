@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-type WheelMode = 'screenshot' | 'record';
+type WheelMode = 'screenshot' | 'record' | 'convert';
 type HubState = 'idle' | 'capturing' | 'processing' | 'saving';
 type RecordingState = 'idle' | 'countdown' | 'recording' | 'paused';
 
@@ -67,6 +67,14 @@ const ICONS = {
   play: `<polygon points="7,5 19,12 7,19" fill="currentColor"/>`,
   stop: `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>`,
   minimize: `<path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+  images: `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="9" r="1.5" fill="currentColor"/><path d="m21 16-5-5-6 6-2.5-2.5L3 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+  docs: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M14 2v6h6M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  pdf: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="12" y="17.5" text-anchor="middle" font-size="6.2" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">PDF</text>`,
+  slides: `<rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 21l4-4 4 4M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  sheets: `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 9h18M3 14.5h18M9.5 9v11" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+  media: `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><polygon points="10,8.5 16.5,12 10,15.5" fill="currentColor"/>`,
+  upload: `<path d="M12 16V6m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  link: `<path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7L11.5 5.5M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
 };
 
 function formatElapsed(totalSeconds: number): string {
@@ -127,6 +135,9 @@ function pickSupportedMimeType(): string {
       --rec-soft: rgba(244, 63, 94, 0.24);
       --rec-border: rgba(244, 63, 94, 0.85);
       --rec-glow: rgba(244, 63, 94, 0.45);
+      --conv: #a855f7;
+      --conv-border: rgba(168, 85, 247, 0.85);
+      --conv-glow: rgba(168, 85, 247, 0.42);
       --glass-bg: rgba(15, 23, 42, 0.38);
       --glass-hub: rgba(12, 18, 34, 0.72);
       --glass-border: rgba(255, 255, 255, 0.18);
@@ -190,6 +201,10 @@ function pickSupportedMimeType(): string {
     .backdrop[data-mode="record"] .mode-pill {
       border-color: var(--rec-border);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--rec-glow);
+    }
+    .backdrop[data-mode="convert"] .mode-pill {
+      border-color: var(--conv-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 18px var(--conv-glow);
     }
     .mode-icon {
       width: 16px;
@@ -258,6 +273,20 @@ function pickSupportedMimeType(): string {
         0 0 36px rgba(244, 63, 94, 0.16),
         inset 0 1px 2px rgba(255, 255, 255, 0.2);
     }
+    .backdrop[data-mode="convert"] .wheel-wrap {
+      border-color: rgba(168, 85, 247, 0.42);
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.58),
+        0 0 36px rgba(168, 85, 247, 0.18),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    }
+    .wheel-wrap.drag-over {
+      border-color: #c084fc !important;
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.58),
+        0 0 48px rgba(192, 132, 252, 0.55),
+        inset 0 0 28px rgba(168, 85, 247, 0.3) !important;
+    }
     .wheel-wrap.morphing {
       animation: wheelMorph 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
     }
@@ -314,6 +343,52 @@ function pickSupportedMimeType(): string {
       fill: rgba(244, 63, 94, 0.2);
       stroke: rgba(251, 113, 133, 0.88);
     }
+    .backdrop[data-mode="convert"] .wedge:hover,
+    .backdrop[data-mode="convert"] .wedge:focus-visible {
+      filter: drop-shadow(0 0 15px var(--conv-glow));
+    }
+    .backdrop[data-mode="convert"] .wedge:hover path.slice,
+    .backdrop[data-mode="convert"] .wedge:focus-visible path.slice {
+      fill: rgba(168, 85, 247, 0.24);
+      stroke: rgba(192, 132, 252, 0.92);
+    }
+    .wedge.accent-purple:hover,
+    .wedge.accent-purple:focus-visible {
+      filter: drop-shadow(0 0 15px var(--conv-glow));
+    }
+    .wedge.accent-purple:hover path.slice,
+    .wedge.accent-purple:focus-visible path.slice {
+      fill: rgba(168, 85, 247, 0.24);
+      stroke: rgba(192, 132, 252, 0.9);
+    }
+    .backdrop[data-mode="convert"] .hub {
+      border-color: rgba(168, 85, 247, 0.52);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(168, 85, 247, 0.22);
+    }
+    .conv-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      max-width: 138px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .conv-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+    .conv-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+    .conv-btn svg { width: 13px; height: 13px; }
     .wedge.active path.slice {
       fill: rgba(56, 189, 248, 0.26);
       stroke: rgba(56, 189, 248, 0.9);
@@ -829,6 +904,7 @@ function pickSupportedMimeType(): string {
     sub: string;
     icon: string;
     accentRed?: boolean;
+    accentPurple?: boolean;
     active?: boolean;
     ariaLabel: string;
     onSelect: () => void;
@@ -1036,10 +1112,11 @@ function pickSupportedMimeType(): string {
         startDeg: 90,
         endDeg: 135,
         title: 'Convert',
-        sub: 'Web images',
+        sub: 'All file types',
         icon: ICONS.convert,
-        ariaLabel: 'Convert image formats',
-        onSelect: () => showToast('Right-click any web image → Screenly — Save Image As'),
+        accentPurple: true,
+        ariaLabel: 'Switch to Universal File Converter wheel',
+        onSelect: () => switchMode('convert'),
       },
       {
         id: 'more-tools',
@@ -1180,6 +1257,117 @@ function pickSupportedMimeType(): string {
           saveRecPrefs();
           renderAll();
         },
+      },
+    ];
+  }
+
+  function inferConvertCategory(filename: string, mime: string): string {
+    const ext = filename.split('.').pop()?.toLowerCase() ?? '';
+    const m = mime.toLowerCase();
+    if (ext === 'pdf' || m === 'application/pdf') return 'pdf';
+    if (['xls', 'xlsx', 'csv', 'tsv', 'ods'].includes(ext) || m.includes('spreadsheet')) return 'spreadsheets';
+    if (['ppt', 'pptx', 'odp'].includes(ext) || m.includes('presentation')) return 'presentations';
+    if (['doc', 'docx', 'txt', 'rtf', 'html', 'htm', 'md', 'odt'].includes(ext) || m === 'text/plain' || m === 'text/html') return 'documents';
+    if (['mp4', 'webm', 'mov', 'avi', 'mkv', 'mp3', 'wav', 'aac', 'flac'].includes(ext) || m.startsWith('video/') || m.startsWith('audio/')) return 'media';
+    return 'images';
+  }
+
+  async function openConvertWorkspace(category: string, files?: FileList | File[], remoteUrl?: string) {
+    const stagedFiles: Array<{ name: string; type: string; dataUrl: string }> = [];
+    let resolvedCategory = category;
+
+    if (files && files.length > 0) {
+      const list = Array.from(files);
+      resolvedCategory = inferConvertCategory(list[0].name, list[0].type);
+      const maxStageBytes = 8 * 1024 * 1024;
+      let total = 0;
+      for (const f of list) {
+        if (total + f.size > maxStageBytes) {
+          showToast('Large file — opening workspace so you can add it directly.');
+          break;
+        }
+        total += f.size;
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(f);
+        });
+        stagedFiles.push({ name: f.name, type: f.type, dataUrl });
+      }
+    }
+
+    await chrome.runtime.sendMessage({
+      type: 'OPEN_CONVERT_WORKSPACE',
+      category: resolvedCategory,
+      stagedFiles,
+      remoteUrl: remoteUrl ?? '',
+    });
+    closeWheel();
+  }
+
+  function getConvertWedges(): WedgeDef[] {
+    // 6 equal 60-degree wedges
+    return [
+      {
+        id: 'conv-images',
+        startDeg: 300,
+        endDeg: 360,
+        title: 'Images',
+        sub: 'PNG, JPG, WebP…',
+        icon: ICONS.images,
+        ariaLabel: 'Convert Images',
+        onSelect: () => openConvertWorkspace('images'),
+      },
+      {
+        id: 'conv-docs',
+        startDeg: 0,
+        endDeg: 60,
+        title: 'Documents',
+        sub: 'TXT, MD, HTML…',
+        icon: ICONS.docs,
+        ariaLabel: 'Convert Documents',
+        onSelect: () => openConvertWorkspace('documents'),
+      },
+      {
+        id: 'conv-slides',
+        startDeg: 60,
+        endDeg: 120,
+        title: 'Presentations',
+        sub: 'PPT, PPTX, ODP',
+        icon: ICONS.slides,
+        ariaLabel: 'Convert Presentations',
+        onSelect: () => openConvertWorkspace('presentations'),
+      },
+      {
+        id: 'conv-media',
+        startDeg: 120,
+        endDeg: 180,
+        title: 'Media',
+        sub: 'MP4, WebM, MP3',
+        icon: ICONS.media,
+        ariaLabel: 'Convert Media',
+        onSelect: () => openConvertWorkspace('media'),
+      },
+      {
+        id: 'conv-sheets',
+        startDeg: 180,
+        endDeg: 240,
+        title: 'Spreadsheets',
+        sub: 'XLSX, CSV, ODS',
+        icon: ICONS.sheets,
+        ariaLabel: 'Convert Spreadsheets',
+        onSelect: () => openConvertWorkspace('spreadsheets'),
+      },
+      {
+        id: 'conv-pdf',
+        startDeg: 240,
+        endDeg: 300,
+        title: 'PDF',
+        sub: 'Merge, split…',
+        icon: ICONS.pdf,
+        ariaLabel: 'PDF Toolkit',
+        onSelect: () => openConvertWorkspace('pdf'),
       },
     ];
   }
@@ -1712,6 +1900,9 @@ function pickSupportedMimeType(): string {
     if (wheelMode === 'screenshot') {
       backBtn.classList.add('hidden');
       modePill.innerHTML = `<span class="mode-icon"><svg viewBox="0 0 24 24">${ICONS.camera}</svg></span><span>Screenshot Mode</span>`;
+    } else if (wheelMode === 'convert') {
+      backBtn.classList.remove('hidden');
+      modePill.innerHTML = `<span class="mode-icon" style="color:#c084fc"><svg viewBox="0 0 24 24">${ICONS.convert}</svg></span><span>Convert — Universal</span>`;
     } else {
       backBtn.classList.remove('hidden');
       modePill.innerHTML = `<span class="rec-dot"></span><span>Screen Record</span>`;
@@ -1721,22 +1912,29 @@ function pickSupportedMimeType(): string {
   function renderWedges() {
     svg.innerHTML = '';
 
-    // Subtle vertical divider separating Screenshot Tools (left) and Additional Tools (right)
-    const topLine = document.createElementNS(svgNS, 'line');
-    topLine.setAttribute('class', 'divider-line');
-    topLine.setAttribute('x1', String(CX));
-    topLine.setAttribute('y1', String(CY - R_OUTER - 4));
-    topLine.setAttribute('x2', String(CX));
-    topLine.setAttribute('y2', String(CY - R_INNER + 4));
-    const botLine = document.createElementNS(svgNS, 'line');
-    botLine.setAttribute('class', 'divider-line');
-    botLine.setAttribute('x1', String(CX));
-    botLine.setAttribute('y1', String(CY + R_INNER - 4));
-    botLine.setAttribute('x2', String(CX));
-    botLine.setAttribute('y2', String(CY + R_OUTER + 4));
-    svg.append(topLine, botLine);
+    // Subtle vertical divider separating left and right halves
+    if (wheelMode === 'screenshot') {
+      const topLine = document.createElementNS(svgNS, 'line');
+      topLine.setAttribute('class', 'divider-line');
+      topLine.setAttribute('x1', String(CX));
+      topLine.setAttribute('y1', String(CY - R_OUTER - 4));
+      topLine.setAttribute('x2', String(CX));
+      topLine.setAttribute('y2', String(CY - R_INNER + 4));
+      const botLine = document.createElementNS(svgNS, 'line');
+      botLine.setAttribute('class', 'divider-line');
+      botLine.setAttribute('x1', String(CX));
+      botLine.setAttribute('y1', String(CY + R_INNER - 4));
+      botLine.setAttribute('x2', String(CX));
+      botLine.setAttribute('y2', String(CY + R_OUTER + 4));
+      svg.append(topLine, botLine);
+    }
 
-    const defs = wheelMode === 'screenshot' ? getScreenshotWedges() : getRecordWedges();
+    const defs =
+      wheelMode === 'screenshot'
+        ? getScreenshotWedges()
+        : wheelMode === 'convert'
+          ? getConvertWedges()
+          : getRecordWedges();
     defs.forEach((def, idx) => {
       const start = def.startDeg + GAP_DEG / 2;
       const end = def.endDeg - GAP_DEG / 2;
@@ -1746,7 +1944,7 @@ function pickSupportedMimeType(): string {
       const g = document.createElementNS(svgNS, 'g');
       g.setAttribute(
         'class',
-        `wedge${def.accentRed ? ' accent-red' : ''}${def.active ? ' active' : ''}`
+        `wedge${def.accentRed ? ' accent-red' : ''}${def.accentPurple ? ' accent-purple' : ''}${def.active ? ' active' : ''}`
       );
       g.setAttribute('role', 'button');
       g.setAttribute('tabindex', '0');
@@ -1867,6 +2065,46 @@ function pickSupportedMimeType(): string {
       return;
     }
 
+    if (wheelMode === 'convert') {
+      hub.innerHTML = `
+        <div style="color:#c084fc;display:flex;"><svg width="24" height="24" viewBox="0 0 24 24">${ICONS.upload}</svg></div>
+        <div class="hub-title" style="font-size:12px;">Upload or Drop</div>
+        <div class="rec-sub" style="font-size:9.2px;">Paste image · Auto-detect</div>
+        <input id="conv-file-input" type="file" multiple class="hidden" />
+        <button type="button" class="conv-btn" data-action="conv-upload">
+          <svg viewBox="0 0 24 24">${ICONS.upload}</svg>
+          <span>Upload Files</span>
+        </button>
+        <button type="button" class="conv-btn secondary" data-action="conv-url">
+          <svg viewBox="0 0 24 24">${ICONS.link}</svg>
+          <span>Enter URL</span>
+        </button>
+      `;
+
+      const fileInput = hub.querySelector('#conv-file-input') as HTMLInputElement;
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length > 0) {
+          openConvertWorkspace('images', fileInput.files);
+        }
+      });
+
+      hub.querySelector('[data-action="conv-upload"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      hub.querySelector('[data-action="conv-url"]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const url = window.prompt('Enter file URL (requires a network request):');
+        if (url && /^https?:\/\//i.test(url.trim())) {
+          openConvertWorkspace('images', undefined, url.trim());
+        } else if (url) {
+          showToast('Please enter a valid http:// or https:// URL.', true);
+        }
+      });
+      return;
+    }
+
     // Screen Record Hub
     if (recState === 'recording' || recState === 'paused') {
       hub.innerHTML = `
@@ -1959,7 +2197,7 @@ function pickSupportedMimeType(): string {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (wheelMode === 'record' && recState === 'idle') {
+      if ((wheelMode === 'record' || wheelMode === 'convert') && recState === 'idle') {
         switchMode('screenshot');
       } else {
         closeWheel();
@@ -1978,6 +2216,33 @@ function pickSupportedMimeType(): string {
       focusables[next].focus();
     }
   }
+
+  // Drag & drop + clipboard image paste for Convert wheel
+  wheelWrap.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (wheelMode === 'convert') {
+      wheelWrap.classList.add('drag-over');
+    }
+  });
+  wheelWrap.addEventListener('dragleave', () => {
+    wheelWrap.classList.remove('drag-over');
+  });
+  wheelWrap.addEventListener('drop', (e) => {
+    e.preventDefault();
+    wheelWrap.classList.remove('drag-over');
+    if (wheelMode !== 'convert') switchMode('convert');
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+      openConvertWorkspace('images', e.dataTransfer.files);
+    }
+  });
+  window.addEventListener('paste', (e) => {
+    if (wheelMode !== 'convert') return;
+    const files = e.clipboardData?.files;
+    if (files && files.length > 0) {
+      e.preventDefault();
+      openConvertWorkspace('images', files);
+    }
+  });
 
   backBtn.addEventListener('click', (e) => {
     e.stopPropagation();
