@@ -2794,72 +2794,127 @@ function pickSupportedMimeType(): string {
   recGlowFrame.className = 'rec-glow-frame hidden';
   shadow.appendChild(recGlowFrame);
 
+  let miniDockCollapsed = false;
+  let miniDockPinned = true;
+
   function renderMiniPill() {
     const isLive = recState === 'recording' || recState === 'paused';
     recGlowFrame.classList.toggle('hidden', !isLive);
     recGlowFrame.classList.toggle('paused', recState === 'paused');
 
-    miniPill.innerHTML = `
-      <div class="mini-grip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <span class="mini-rec-badge${recState === 'paused' ? ' paused' : ''}">
-        <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
-        <span>${recState === 'paused' ? 'PAUSED' : 'REC'}</span>
-      </span>
-      <span class="mini-time">${formatElapsed(elapsedSec)}</span>
-      <div class="mini-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      <span class="mini-sep"></span>
-      <button type="button" class="mini-mic${recPrefs.microphone ? ' active-opt' : ''}" title="Toggle microphone" aria-label="Toggle microphone">
-        <svg viewBox="0 0 24 24">${ICONS.mic}</svg>
-      </button>
-      <button type="button" class="mini-cam${recPrefs.webcam ? ' active-opt' : ''}" title="Toggle webcam" aria-label="Toggle webcam">
-        <svg viewBox="0 0 24 24">${ICONS.record}</svg>
-      </button>
-      <button type="button" class="mini-audio${recPrefs.tabAudio ? ' active-opt' : ''}" title="Toggle tab audio" aria-label="Toggle tab audio">
-        <svg viewBox="0 0 24 24">${ICONS.tabAudio}</svg>
-      </button>
-      <span class="mini-sep"></span>
-      <button type="button" class="mini-snap" title="Take screenshot snapshot" aria-label="Take screenshot">
-        <svg viewBox="0 0 24 24">${ICONS.camera}</svg>
-      </button>
-      <span class="mini-sep"></span>
-      <button type="button" class="pause-btn mini-pause" title="${recState === 'paused' ? 'Resume' : 'Pause'}" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
-        <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
-      </button>
-      <button type="button" class="stop mini-stop" title="Stop recording" aria-label="Stop recording">
-        <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
-      </button>
-      <span class="mini-sep"></span>
-      <button type="button" class="mini-settings" title="Settings" aria-label="Open settings">
-        <svg viewBox="0 0 24 24">${ICONS.settings}</svg>
-      </button>
-    `;
+    const pinIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+    const collapseIcon = miniDockCollapsed
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+    if (miniDockCollapsed) {
+      miniPill.innerHTML = `
+        <span class="mini-rec-badge${recState === 'paused' ? ' paused' : ''}">
+          <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
+          <span class="mini-time">${formatElapsed(elapsedSec)}</span>
+        </span>
+        <button type="button" class="pause-btn mini-pause" title="${recState === 'paused' ? 'Resume' : 'Pause'}" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
+          <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+        </button>
+        <button type="button" class="stop mini-stop" title="Stop recording" aria-label="Stop recording">
+          <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+        </button>
+        <button type="button" class="mini-collapse" title="Expand controls" aria-label="Expand controls">
+          ${collapseIcon}
+        </button>
+      `;
+    } else {
+      miniPill.innerHTML = `
+        <div class="mini-grip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="mini-rec-badge${recState === 'paused' ? ' paused' : ''}">
+          <span class="rec-dot" style="${recState === 'paused' ? 'background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:none;' : ''}"></span>
+          <span>${recState === 'paused' ? 'PAUSED' : 'REC'}</span>
+        </span>
+        <span class="mini-time">${formatElapsed(elapsedSec)}</span>
+        <div class="mini-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-mic${recPrefs.microphone ? ' active-opt' : ''}" title="${recPrefs.microphone ? 'Mute microphone' : 'Unmute microphone'}" aria-label="Toggle microphone">
+          <svg viewBox="0 0 24 24">${ICONS.mic}</svg>
+        </button>
+        <button type="button" class="mini-cam${recPrefs.webcam ? ' active-opt' : ''}" title="${recPrefs.webcam ? 'Hide webcam' : 'Show webcam'}" aria-label="Toggle webcam">
+          <svg viewBox="0 0 24 24">${ICONS.record}</svg>
+        </button>
+        <button type="button" class="mini-audio${recPrefs.tabAudio ? ' active-opt' : ''}" title="${recPrefs.tabAudio ? 'Mute tab audio' : 'Unmute tab audio'}" aria-label="Toggle tab audio">
+          <svg viewBox="0 0 24 24">${ICONS.tabAudio}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-snap" title="Take screenshot snapshot" aria-label="Take screenshot">
+          <svg viewBox="0 0 24 24">${ICONS.camera}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="pause-btn mini-pause" title="${recState === 'paused' ? 'Resume' : 'Pause'}" aria-label="${recState === 'paused' ? 'Resume' : 'Pause'}">
+          <svg viewBox="0 0 24 24">${recState === 'paused' ? ICONS.play : ICONS.pause}</svg>
+        </button>
+        <button type="button" class="stop mini-stop" title="Stop recording" aria-label="Stop recording">
+          <svg viewBox="0 0 24 24">${ICONS.stop}</svg>
+        </button>
+        <span class="mini-sep"></span>
+        <button type="button" class="mini-pin${miniDockPinned ? ' active-opt' : ''}" title="${miniDockPinned ? 'Unpin toolbar' : 'Pin toolbar'}" aria-label="Pin toolbar">
+          ${pinIcon}
+        </button>
+        <button type="button" class="mini-collapse" title="Collapse toolbar" aria-label="Collapse toolbar">
+          ${collapseIcon}
+        </button>
+        <button type="button" class="mini-settings" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24">${ICONS.settings}</svg>
+        </button>
+      `;
+    }
 
     miniPill.querySelector('.mini-mic')?.addEventListener('click', (e) => {
       e.stopPropagation();
       recPrefs.microphone = !recPrefs.microphone;
+      if (micStream) {
+        micStream.getAudioTracks().forEach((t) => {
+          t.enabled = recPrefs.microphone;
+        });
+      }
       saveRecPrefs();
+      showToast(recPrefs.microphone ? 'Microphone unmuted' : 'Microphone muted');
       renderMiniPill();
     });
     miniPill.querySelector('.mini-cam')?.addEventListener('click', (e) => {
       e.stopPropagation();
       recPrefs.webcam = !recPrefs.webcam;
+      if (webcamPipEl) {
+        webcamPipEl.style.display = recPrefs.webcam ? '' : 'none';
+      }
       saveRecPrefs();
+      showToast(recPrefs.webcam ? 'Webcam visible' : 'Webcam hidden');
       renderMiniPill();
     });
     miniPill.querySelector('.mini-audio')?.addEventListener('click', (e) => {
       e.stopPropagation();
       recPrefs.tabAudio = !recPrefs.tabAudio;
+      if (displayStream) {
+        displayStream.getAudioTracks().forEach((t) => {
+          t.enabled = recPrefs.tabAudio;
+        });
+      }
       saveRecPrefs();
+      showToast(recPrefs.tabAudio ? 'Tab audio unmuted' : 'Tab audio muted');
       renderMiniPill();
     });
-    miniPill.querySelector('.mini-snap')?.addEventListener('click', (e) => {
+    miniPill.querySelector('.mini-snap')?.addEventListener('click', async (e) => {
       e.stopPropagation();
+      miniPill.style.visibility = 'hidden';
+      recGlowFrame.style.visibility = 'hidden';
+      await new Promise((r) => window.setTimeout(r, 90));
       chrome.runtime.sendMessage({
         type: 'POPUP_CAPTURE',
         mode: 'visible',
         format: currentFormat,
         quickDownload,
       });
+      window.setTimeout(() => {
+        miniPill.style.visibility = '';
+        recGlowFrame.style.visibility = '';
+      }, 220);
     });
     miniPill.querySelector('.mini-pause')?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2868,6 +2923,17 @@ function pickSupportedMimeType(): string {
     miniPill.querySelector('.mini-stop')?.addEventListener('click', (e) => {
       e.stopPropagation();
       stopRecording();
+    });
+    miniPill.querySelector('.mini-pin')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniDockPinned = !miniDockPinned;
+      showToast(miniDockPinned ? 'Toolbar pinned' : 'Toolbar unpinned');
+      renderMiniPill();
+    });
+    miniPill.querySelector('.mini-collapse')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniDockCollapsed = !miniDockCollapsed;
+      renderMiniPill();
     });
     miniPill.querySelector('.mini-settings')?.addEventListener('click', (e) => {
       e.stopPropagation();
