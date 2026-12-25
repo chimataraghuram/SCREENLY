@@ -48,6 +48,67 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  animation: pageSettle 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes pageSettle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popoverIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes accordionReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.popover {
+  overscroll-behavior: contain;
+  animation: popoverIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.modal-card {
+  overscroll-behavior: contain;
+  animation: modalIn 0.22s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+}
+
+.acc-body:not(.hidden),
+.status-body:not(.hidden) {
+  animation: accordionReveal 0.2s ease-out backwards;
+}
+
+.switch::after {
+  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 svg {
