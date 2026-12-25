@@ -16,6 +16,7 @@ type WheelMode = 'screenshot' | 'record' | 'convert';
 type HubState = 'idle' | 'capturing' | 'processing' | 'saving';
 type RecordingState = 'idle' | 'countdown' | 'recording' | 'paused';
 
+(() => {
 const DEFAULT_PREFS: { defaultFormat: ExportFormat; quickDownload: boolean } = {
   defaultFormat: 'png',
   quickDownload: false,
@@ -105,7 +106,6 @@ function pickSupportedMimeType(): string {
   return 'video/webm';
 }
 
-(() => {
   const ROOT_ID = 'screenly-radial-root';
   const existing = document.getElementById(ROOT_ID) as (HTMLElement & { __screenlyExpand?: () => void }) | null;
   if (existing) {
