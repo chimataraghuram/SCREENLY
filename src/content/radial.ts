@@ -1506,21 +1506,224 @@ function pickSupportedMimeType(): string {
     }
   }
 
+  function rgbToHex(r: number, g: number, b: number): string {
+    const h = (n: number) => n.toString(16).padStart(2, '0').toUpperCase();
+    return `#${h(r)}${h(g)}${h(b)}`;
+  }
+
+  function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h /= 6;
+    }
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100),
+    };
+  }
+
   async function runColorPicker() {
-    if (!window.EyeDropper) {
-      showToast('Color Picker requires a Chromium browser with EyeDropper support.', true);
+    backdrop.style.visibility = 'hidden';
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    let sampleCanvas: HTMLCanvasElement | null = null;
+    let sampleCtx: CanvasRenderingContext2D | null = null;
+    let colorFormat: 'hex' | 'rgb' | 'hsl' = 'hex';
+    let saveHistory = true;
+    let autoCopy = true;
+
+    try {
+      const prefs = await chrome.storage.local.get({
+        colorFormat: 'hex',
+        saveColorHistory: true,
+        autoCopyColor: true,
+      });
+      colorFormat = (prefs.colorFormat as 'hex' | 'rgb' | 'hsl') || 'hex';
+      saveHistory = prefs.saveColorHistory !== false;
+      autoCopy = prefs.autoCopyColor !== false;
+
+      const resp = (await chrome.runtime.sendMessage({
+        type: 'FULLPAGE_CAPTURE_FRAME',
+      })) as { ok: boolean; dataUrl?: string };
+
+      if (!resp?.ok || !resp.dataUrl) {
+        throw new Error('Could not capture viewport for Color Picker');
+      }
+
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to load viewport snapshot'));
+        img.src = resp.dataUrl!;
+      });
+
+      sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = img.naturalWidth || window.innerWidth;
+      sampleCanvas.height = img.naturalHeight || window.innerHeight;
+      sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      if (!sampleCtx) throw new Error('Canvas unavailable');
+      sampleCtx.drawImage(img, 0, 0);
+    } catch (err) {
+      backdrop.style.visibility = 'visible';
+      // Graceful fallback to native EyeDropper if snapshot isn't available
+      if (window.EyeDropper) {
+        try {
+          const result = await new window.EyeDropper().open();
+          await navigator.clipboard.writeText(result.sRGBHex);
+          showToast(`Copied color ${result.sRGBHex}`);
+        } catch { /* cancelled */ }
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Color Picker unavailable on this page.', true);
       return;
     }
-    backdrop.style.visibility = 'hidden';
-    try {
-      const dropper = new window.EyeDropper();
-      const result = await dropper.open();
-      await navigator.clipboard.writeText(result.sRGBHex);
+
+    const pickerOverlay = document.createElement('div');
+    pickerOverlay.style.cssText =
+      'position:fixed;inset:0;z-index:2147483647;pointer-events:auto;cursor:none;';
+
+    const card = document.createElement('div');
+    card.style.cssText = [
+      'position:fixed',
+      'width:168px',
+      'height:206px',
+      'border-radius:16px',
+      'border:2px solid rgba(255,255,255,0.9)',
+      'box-shadow:0 18px 44px rgba(0,0,0,0.55)',
+      'pointer-events:none',
+      'overflow:hidden',
+      'background:#0d1117',
+      'display:flex',
+      'flex-direction:column',
+      'justify-content:space-between',
+      'transform:translate(-9999px,-9999px)',
+    ].join(';');
+
+    const swatch = document.createElement('div');
+    swatch.style.cssText =
+      'position:relative;flex:1;display:grid;place-items:center;transition:background-color 0.04s linear;';
+
+    const centerBox = document.createElement('div');
+    centerBox.style.cssText =
+      'width:14px;height:14px;border:1.5px solid rgba(255,255,255,0.95);border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,0.45);';
+    swatch.appendChild(centerBox);
+
+    const readout = document.createElement('div');
+    readout.style.cssText =
+      'padding:10px 12px;font:700 11.5px/1.45 system-ui,-apple-system,sans-serif;letter-spacing:0.01em;background:rgba(13,17,23,0.45);color:#f8fafc;backdrop-filter:blur(6px);';
+    readout.innerHTML = '<div>HEX: #0D1117</div><div>RGB: 13, 17, 23</div><div>HSL: 216, 28%, 7%</div>';
+
+    // Movable sleek pencil / eyedropper pointer
+    const pointer = document.createElement('div');
+    pointer.style.cssText =
+      'position:fixed;width:24px;height:24px;pointer-events:none;z-index:2147483647;transform:translate(-9999px,-9999px);filter:drop-shadow(0 2px 6px rgba(0,0,0,0.65));';
+    pointer.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4-9.5 9.5a2 2 0 0 1-1 .55L5 20l.95-3.5a2 2 0 0 1 .55-1Z" fill="rgba(15,23,42,0.85)"/><path d="m13 7 4 4"/></svg>`;
+
+    const hint = document.createElement('div');
+    hint.className = 'countdown-pill';
+    hint.textContent = 'Click to pick & copy · Esc to cancel';
+
+    card.append(swatch, readout);
+    pickerOverlay.append(card, pointer, hint);
+    shadow.appendChild(pickerOverlay);
+
+    let lastHex = '#0D1117';
+    let lastRgb = '13, 17, 23';
+    let lastHsl = '216, 28%, 7%';
+
+    const sampleAt = (clientX: number, clientY: number) => {
+      if (!sampleCanvas || !sampleCtx) return;
+      const sx = sampleCanvas.width / Math.max(1, window.innerWidth);
+      const sy = sampleCanvas.height / Math.max(1, window.innerHeight);
+      const px = Math.max(0, Math.min(sampleCanvas.width - 1, Math.round(clientX * sx)));
+      const py = Math.max(0, Math.min(sampleCanvas.height - 1, Math.round(clientY * sy)));
+      const d = sampleCtx.getImageData(px, py, 1, 1).data;
+      const [r, g, b] = [d[0], d[1], d[2]];
+      const hex = rgbToHex(r, g, b);
+      const hsl = rgbToHsl(r, g, b);
+      lastHex = hex;
+      lastRgb = `${r}, ${g}, ${b}`;
+      lastHsl = `${hsl.h}, ${hsl.s}%, ${hsl.l}%`;
+
+      // Auto-contrast card border/readout text for light vs dark colors
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const isLight = lum > 0.62;
+      card.style.background = hex;
+      card.style.borderColor = isLight ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.92)';
+      centerBox.style.borderColor = isLight ? '#0f172a' : '#ffffff';
+      readout.style.color = isLight ? '#0f172a' : '#f8fafc';
+      readout.style.background = isLight ? 'rgba(255,255,255,0.52)' : 'rgba(13,17,23,0.42)';
+      readout.innerHTML = `<div>HEX: ${hex}</div><div>RGB: ${lastRgb}</div><div>HSL: ${lastHsl}</div>`;
+
+      // Position card smoothly beside cursor, keeping inside viewport
+      const cardW = 168;
+      const cardH = 206;
+      const left = clientX + 26 + cardW > window.innerWidth ? clientX - cardW - 18 : clientX + 26;
+      const top = clientY + 26 + cardH > window.innerHeight ? clientY - cardH - 18 : clientY + 26;
+      card.style.transform = `translate(${Math.max(8, left)}px, ${Math.max(8, top)}px)`;
+      // Pencil tip sits right at (clientX, clientY)
+      pointer.style.transform = `translate(${clientX - 4}px, ${clientY - 20}px)`;
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('mousemove', onMove, true);
+      window.removeEventListener('keydown', onEsc, true);
+      pickerOverlay.remove();
+      sampleCanvas = null;
+      sampleCtx = null;
       backdrop.style.visibility = 'visible';
-      showToast(`Copied color ${result.sRGBHex}`);
-    } catch {
-      backdrop.style.visibility = 'visible';
-    }
+    };
+
+    const onMove = (e: MouseEvent) => sampleAt(e.clientX, e.clientY);
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        cleanup();
+      }
+    };
+
+    pickerOverlay.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const formatted =
+        colorFormat === 'rgb'
+          ? `rgb(${lastRgb})`
+          : colorFormat === 'hsl'
+            ? `hsl(${lastHsl})`
+            : lastHex;
+      cleanup();
+      if (autoCopy) {
+        try {
+          await navigator.clipboard.writeText(formatted);
+        } catch { /* ignore clipboard errors */ }
+      }
+      if (saveHistory) {
+        try {
+          const st = await chrome.storage.local.get({ screenly_color_history: [] });
+          const list = Array.isArray(st.screenly_color_history) ? st.screenly_color_history : [];
+          const next = [lastHex, ...list.filter((c: string) => c !== lastHex)].slice(0, 16);
+          await chrome.storage.local.set({ screenly_color_history: next });
+        } catch { /* ignore */ }
+      }
+      showToast(autoCopy ? `Copied ${formatted}` : `Picked ${formatted}`);
+    });
+
+    window.addEventListener('mousemove', onMove, true);
+    window.addEventListener('keydown', onEsc, true);
   }
 
   function selectAreaForRecording(): Promise<{ x: number; y: number; width: number; height: number } | null> {
