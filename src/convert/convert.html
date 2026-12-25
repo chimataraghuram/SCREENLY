@@ -10,7 +10,9 @@
     <header class="topbar-wrap">
       <div class="topbar-pill">
         <div class="brand">
-          <div class="logo">S</div>
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3"/></svg>
+          </div>
           <div>
             <h1>Screenly Converter</h1>
             <p class="sub">100% Local · Free · No Tracking</p>
@@ -20,8 +22,12 @@
         <nav id="category-tabs" class="cat-tabs" aria-label="Conversion categories"></nav>
 
         <div class="top-right">
-          <button id="theme-btn" class="btn pill secondary" type="button" title="Toggle theme">◐</button>
-          <button id="settings-btn" class="btn pill secondary" type="button" title="Settings">⚙</button>
+          <button id="theme-btn" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+          </button>
         </div>
       </div>
     </header>
@@ -30,7 +36,9 @@
       <section class="panel drop-panel">
         <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload or drop files">
           <input id="file-input" type="file" multiple class="hidden" />
-          <div class="dz-icon">⬆</div>
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V6m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+          </div>
           <h2>Drop files here, paste an image, or click to upload</h2>
           <p class="muted">Auto-detects file type by MIME, extension &amp; binary signature. Processed locally in your browser.</p>
           <div class="dz-actions">
