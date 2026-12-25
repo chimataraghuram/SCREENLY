@@ -46,14 +46,14 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
 };
 
 const ICONS = {
-  captureArea: `<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="8" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2"/>`,
+  captureArea: `<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 8.5v7M8.5 12h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
   visible: `<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
-  fullPage: `<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 7h6M9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  fullPage: `<rect x="4" y="3" width="11" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 7h5M7 11h5M7 15h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19 6v12m0-12-2 2m2-2 2 2m-2 10-2-2m2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
   entireScreen: `<rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 20h8M12 17v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
   record: `<rect x="2.5" y="6" width="13.5" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 10 5-3v10l-5-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>`,
-  colorPicker: `<path d="m15 5 4 4-9.5 9.5a2 2 0 0 1-1 .55L5 20l.95-3.5a2 2 0 0 1 .55-1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
+  colorPicker: `<path d="m15 5 4 4-9.5 9.5a2 2 0 0 1-1 .55L5 20l.95-3.5a2 2 0 0 1 .55-1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 20.5s-.8 1.2 0 1.8.8-1.8 0-1.8Z" fill="currentColor" stroke="none"/>`,
   convert: `<path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
-  moreTools: `<rect x="4" y="4" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="4" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="4" y="15" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="15" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor" opacity="0.65"/>`,
+  moreTools: `<rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
   tab: `<rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 9h18M7 6.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
   window: `<rect x="3" y="6" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" stroke-width="1.9"/>`,
   tabAudio: `<path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
@@ -461,8 +461,8 @@ function pickSupportedMimeType(): string {
       background: var(--glass-hub);
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1.5px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.34), 0 0 54px rgba(99, 102, 241, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.24);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -493,8 +493,8 @@ function pickSupportedMimeType(): string {
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #0b1120;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
       font: 800 13px/1 system-ui, sans-serif;
       display: grid;
       place-items: center;
@@ -533,8 +533,9 @@ function pickSupportedMimeType(): string {
       background: rgba(255, 255, 255, 0.1);
     }
     .fmt-btn.active {
-      background: var(--accent);
-      color: #061220;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
     }
     .fmt-btn:focus-visible,
     .hub-chip:focus-visible,
@@ -592,6 +593,11 @@ function pickSupportedMimeType(): string {
       background: rgba(255, 255, 255, 0.15);
       color: var(--text);
       transform: scale(1.08);
+    }
+    .icon-btn[data-action="history"] {
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
     }
     .icon-btn svg {
       width: 13px;
